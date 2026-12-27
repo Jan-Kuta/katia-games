@@ -6,7 +6,7 @@ import { MAX_WAGONS, createTrain } from './train.js';
 
 const FIRST_LENGTH = 1; // zahřívací kolo, na kterém dítě pochopí pravidla
 const MAX_LENGTH = 9;
-const DEFAULT_GOAL = 3; // kolik úspěchů za sebou prodlouží řadu (1 až 8), mění se posuvníkem
+const DEFAULT_GOAL = 3; // kolik vagónků prodlouží řadu (1 až 8), mění se posuvníkem
 const GOAL_KEY = 'katia-games:poslouchej:goal';
 const TOP = 80; // místo pro tlačítka
 const DOTS = 40; // místo pro ukazatel postupu v řadě
@@ -28,7 +28,7 @@ let length = FIRST_LENGTH;
 let sequence = [];
 let position = 0; // kolik věcí z řady už dítě vyťukalo
 let goal = loadGoal();
-let streak = 0; // úspěchy za sebou = obsazené vagónky
+let streak = 0; // obsazené vagónky: úspěch přidá, chyba ubere
 let accepting = false;
 let progressY = 0;
 
@@ -127,10 +127,10 @@ async function choose(thing) {
     setAccepting(false);
     playSound('oops');
     animate(thing, 'none', 'translateX(-9px)', 'translateX(9px)', 'translateX(-6px)', 'none');
-    // Chyba: vagónky se vyprázdní a řada se hned zkrátí.
-    streak = 0;
+    // Chyba ubere jeden vagónek. Řada se zkrátí, až když už není co ubrat.
+    if (streak > 0) streak--;
+    else length = Math.max(length - 1, FIRST_LENGTH);
     train.show(streak, goal);
-    length = Math.max(length - 1, FIRST_LENGTH);
     await wait(900);
     await newRound();
     return;
