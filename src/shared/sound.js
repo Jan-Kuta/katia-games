@@ -60,7 +60,7 @@ export function say(text) {
     utterance.lang = 'cs-CZ';
     utterance.rate = .85;
     // Některé prohlížeče občas konec neohlásí, hra se kvůli tomu nesmí zaseknout.
-    const timeout = setTimeout(() => resolve(false), 4000);
+    const timeout = setTimeout(() => resolve(false), 8000);
     const finish = (ok) => { clearTimeout(timeout); resolve(ok); };
     utterance.onend = () => finish(true);
     utterance.onerror = ({ error }) => finish(error === 'interrupted' || error === 'canceled');

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>Kam s tím?</title>
+  <meta name="theme-color" content="#d8f0c8">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../shared/base.css">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="game.css">
+  <script type="module" src="game.js"></script>
+</head>
+<body>
+  <svg id="scene"></svg>
+  <button id="task" type="button" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5q3 3.5 0 7M18.5 6q5 6 0 12"/></svg>
+    <span aria-live="polite"></span>
+  </button>
+  <div id="start">
+    <button id="play" type="button" aria-label="Hrát"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button>
+    <div id="options">
+      <div id="scenes" role="radiogroup" aria-label="Scéna"></div>
+      <div id="prepositions" role="radiogroup" aria-label="Předložka"></div>
+    </div>
+  </div>
+</body>
+</html>
