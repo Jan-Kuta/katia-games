@@ -2,12 +2,15 @@
 import { celebrate, fitGrid, random, setupGame, shuffle, svg } from '../../shared/game.js';
 import { canSpeak, isSoundOn, playSound, say } from '../../shared/sound.js';
 import { pictures } from '../../shared/pictures.js';
+import { animals } from './animals.js';
 import { MAX_WAGONS, createTrain } from './train.js';
 
 const FIRST_LENGTH = 1; // zahřívací kolo, na kterém dítě pochopí pravidla
 const MAX_LENGTH = 9;
 const DEFAULT_GOAL = 3; // kolik vagónků prodlouží řadu (1 až 8), mění se posuvníkem
 const GOAL_KEY = 'katia-games:poslouchej:goal';
+const VERSION_KEY = 'katia-games:poslouchej:version';
+const THING_COUNT = 12; // kolik věcí je najednou na obrazovce
 const TOP = 80; // místo pro tlačítka
 const DOTS = 40; // místo pro ukazatel postupu v řadě
 
@@ -32,23 +35,54 @@ let streak = 0; // obsazené vagónky: úspěch přidá, chyba ubere
 let accepting = false;
 let progressY = 0;
 
+function load(key) {
+  try { return localStorage.getItem(key); } catch { return null; } // úložiště je zakázané
+}
+function save(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* úložiště je zakázané */ }
+}
+
 function loadGoal() {
-  let saved = NaN;
-  try { saved = Number(localStorage.getItem(GOAL_KEY)); } catch { /* úložiště je zakázané */ }
+  const saved = Number(load(GOAL_KEY));
   return Number.isInteger(saved) && saved >= 1 && saved <= MAX_WAGONS ? saved : DEFAULT_GOAL;
 }
 
-const things = shuffle(Object.keys(pictures)).map((name) => {
-  const picture = svg('g');
-  picture.innerHTML = pictures[name];
-  const body = svg('g', { class: 'body' }, picture);
+// Verze hry: z čeho se vybírá a jak se to kreslí (v souřadnicích -50 až 50).
+const versions = {
+  veci: {
+    names: Object.keys(pictures),
+    spread: 1,
+    draw(name) {
+      const picture = svg('g');
+      picture.innerHTML = pictures[name];
+      return [svg('circle', { class: 'glow', r: 56, fill: '#fff6b0' }), picture];
+    },
+  },
+  zvirata: {
+    names: Object.keys(animals),
+    spread: .3, // kartičky jsou větší, rozházet se dají jen trochu
+    draw(name) {
+      return [
+        svg('rect', { class: 'glow', x: -55, y: -45, width: 110, height: 90, rx: 14, fill: '#ffc928' }),
+        svg('g', {},
+          svg('rect', { x: -49, y: -39, width: 98, height: 78, rx: 10, fill: '#fff' }),
+          svg('image', { class: 'photo', href: `zvirata/${animals[name]}.webp`, x: -47, y: -36.7, width: 94, height: 73.4 })),
+      ];
+    },
+  },
+};
+let version = Object.hasOwn(versions, load(VERSION_KEY) ?? '') ? load(VERSION_KEY) : 'veci';
+let things = [];
+
+function makeThing(name) {
+  const { draw, spread } = versions[version];
+  const [glow, picture] = draw(name);
   const element = svg('g', { class: 'thing', role: 'button', tabindex: 0, 'aria-label': name },
-    svg('circle', { class: 'glow', r: 56, fill: '#fff6b0' }),
     svg('circle', { r: 50, fill: 'transparent' }), // větší plocha pro malé prsty
-    body);
+    svg('g', { class: 'body' }, glow, picture));
   const thing = {
     name, element, picture, slot: svg('g', {}, element),
-    dx: random(-.09, .09), dy: random(-.09, .09), angle: random(-14, 14),
+    dx: random(-.09, .09) * spread, dy: random(-.09, .09) * spread, angle: random(-14, 14) * spread,
   };
   element.addEventListener('pointerdown', () => choose(thing));
   element.addEventListener('keydown', (event) => {
@@ -56,9 +90,13 @@ const things = shuffle(Object.keys(pictures)).map((name) => {
     event.preventDefault();
     choose(thing);
   });
-  field.append(thing.slot);
   return thing;
-});
+}
+
+function makeThings() {
+  things = shuffle(versions[version].names).slice(0, THING_COUNT).map(makeThing);
+  field.replaceChildren(...things.map((thing) => thing.slot));
+}
 
 /** Věci leží v neviditelné mřížce s náhodným posunem, aby působily rozházeně, ale nepřekrývaly se. */
 function layout() {
@@ -100,6 +138,7 @@ async function playSequence() {
   showProgress();
   await wait(600);
   for (const thing of sequence) {
+    field.append(thing.slot); // zvětšená věc musí být nad sousedními
     thing.element.classList.add('active');
     const [spoken] = await Promise.all([say(thing.name), wait(900)]);
     if (!spoken) await wait(300);
@@ -181,9 +220,20 @@ goalSlider.value = goal;
 goalSlider.addEventListener('input', () => {
   goal = Number(goalSlider.value);
   train.show(streak, goal);
-  try { localStorage.setItem(GOAL_KEY, goal); } catch { /* úložiště je zakázané */ }
+  save(GOAL_KEY, goal);
 });
 
+for (const input of document.querySelectorAll('input[name="version"]')) {
+  input.checked = input.value === version;
+  input.addEventListener('change', () => {
+    version = input.value;
+    save(VERSION_KEY, version);
+    makeThings();
+    layout();
+  });
+}
+
+makeThings();
 train.show(streak, goal);
 layout();
 showNotice();

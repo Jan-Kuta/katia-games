@@ -20,7 +20,11 @@
   <div id="train" role="img"></div>
   <div id="start">
     <button type="button" aria-label="Hrát"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button>
-    <label>Kolik vagónků, než se hra ztíží
+    <div id="versions" role="radiogroup" aria-label="S čím si hrát">
+      <label><input type="radio" name="version" value="veci"><img src="veci.svg" alt="">Věci</label>
+      <label><input type="radio" name="version" value="zvirata"><img src="zvirata/pes.webp" alt="">Zvířata</label>
+    </div>
+    <label class="goal">Kolik vagónků, než se hra ztíží
       <input id="goal" type="range" min="1" max="8" step="1">
     </label>
     <p id="notice" role="status"></p>
