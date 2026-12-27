@@ -2,18 +2,23 @@
 import { celebrate, fitGrid, random, setupGame, shuffle, svg } from '../../shared/game.js';
 import { canSpeak, isSoundOn, playSound, say } from '../../shared/sound.js';
 import { pictures } from '../../shared/pictures.js';
+import { MAX_WAGONS, createTrain } from './train.js';
 
 const FIRST_LENGTH = 1; // zahřívací kolo, na kterém dítě pochopí pravidla
 const MAX_LENGTH = 9;
-const MISTAKES_TO_EASE = 2; // po tolika chybách v jedné řadě se řada zkrátí
+const DEFAULT_GOAL = 3; // kolik úspěchů za sebou prodlouží řadu (1 až 8), mění se posuvníkem
+const GOAL_KEY = 'katia-games:poslouchej:goal';
 const TOP = 80; // místo pro tlačítka
-const BOTTOM = 60; // místo pro ukazatel postupu
+const DOTS = 40; // místo pro ukazatel postupu v řadě
 
 setupGame();
 const scene = document.querySelector('#scene');
 const replay = document.querySelector('#replay');
 const startScreen = document.querySelector('#start');
 const notice = document.querySelector('#notice');
+const goalSlider = document.querySelector('#goal');
+const trainPanel = document.querySelector('#train');
+const train = createTrain(trainPanel);
 const field = svg('g');
 const progress = svg('g');
 scene.append(field, progress);
@@ -22,8 +27,16 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let length = FIRST_LENGTH;
 let sequence = [];
 let position = 0; // kolik věcí z řady už dítě vyťukalo
-let mistakes = 0;
+let goal = loadGoal();
+let streak = 0; // úspěchy za sebou = obsazené vagónky
 let accepting = false;
+let progressY = 0;
+
+function loadGoal() {
+  let saved = NaN;
+  try { saved = Number(localStorage.getItem(GOAL_KEY)); } catch { /* úložiště je zakázané */ }
+  return Number.isInteger(saved) && saved >= 1 && saved <= MAX_WAGONS ? saved : DEFAULT_GOAL;
+}
 
 const things = shuffle(Object.keys(pictures)).map((name) => {
   const picture = svg('g');
@@ -50,7 +63,8 @@ const things = shuffle(Object.keys(pictures)).map((name) => {
 /** Věci leží v neviditelné mřížce s náhodným posunem, aby působily rozházeně, ale nepřekrývaly se. */
 function layout() {
   const width = innerWidth;
-  const height = innerHeight - TOP - BOTTOM;
+  const bottom = DOTS + innerHeight - trainPanel.getBoundingClientRect().top;
+  const height = innerHeight - TOP - bottom;
   scene.setAttribute('viewBox', `0 0 ${innerWidth} ${innerHeight}`);
   const { size, columns, rows } = fitGrid(things.length, width - 16, height);
   const cellWidth = Math.min((width - 16) / columns, size * 1.5);
@@ -60,15 +74,16 @@ function layout() {
     const y = TOP + height / 2 + (Math.floor(i / columns) - (rows - 1) / 2 + dy) * cellHeight;
     slot.setAttribute('transform', `translate(${x} ${y}) rotate(${angle}) scale(${size / 112})`);
   });
+  progressY = innerHeight - bottom + DOTS / 2;
   showProgress();
 }
 
 function showProgress() {
   const step = Math.min(38, (innerWidth - 40) / MAX_LENGTH);
   progress.setAttribute('transform',
-    `translate(${innerWidth / 2 - (step * (sequence.length - 1)) / 2} ${innerHeight - BOTTOM / 2})`);
+    `translate(${innerWidth / 2 - (step * (sequence.length - 1)) / 2} ${progressY})`);
   progress.replaceChildren(...sequence.map((_, i) => svg('circle', {
-    cx: i * step, r: step * .36, fill: i < position ? '#6cc551' : '#fff', stroke: '#3a3042', 'stroke-width': 2,
+    cx: i * step, r: step * .32, fill: i < position ? '#6cc551' : '#fff', stroke: '#3a3042', 'stroke-width': 2,
   })));
 }
 
@@ -99,7 +114,6 @@ function newRound() {
   const previous = sequence[0];
   sequence = shuffle(things).slice(0, length);
   if (sequence[0] === previous) sequence[0] = things.find((t) => !sequence.includes(t));
-  mistakes = 0;
   return playSequence();
 }
 
@@ -113,14 +127,12 @@ async function choose(thing) {
     setAccepting(false);
     playSound('oops');
     animate(thing, 'none', 'translateX(-9px)', 'translateX(9px)', 'translateX(-6px)', 'none');
-    mistakes++;
+    // Chyba: vagónky se vyprázdní a řada se hned zkrátí.
+    streak = 0;
+    train.show(streak, goal);
+    length = Math.max(length - 1, FIRST_LENGTH);
     await wait(900);
-    if (mistakes >= MISTAKES_TO_EASE && length > FIRST_LENGTH) {
-      length--;
-      await newRound();
-    } else {
-      await playSequence();
-    }
+    await newRound();
     return;
   }
 
@@ -134,13 +146,17 @@ async function choose(thing) {
   if (!finished) return;
 
   await Promise.all([spoken, wait(500)]);
-  if (length === FIRST_LENGTH) {
-    playSound('good');
-    await wait(700);
-  } else {
-    await celebrate();
+  streak++;
+  train.show(streak, goal);
+  playSound('good');
+  await train.hop(streak - 1);
+  if (streak === goal) {
+    await Promise.all([celebrate(), train.depart()]);
+    streak = 0;
+    length = Math.min(length + 1, MAX_LENGTH);
+    train.show(streak, goal);
+    await train.arrive();
   }
-  length = Math.min(length + 1, MAX_LENGTH);
   await newRound();
 }
 
@@ -161,6 +177,14 @@ replay.addEventListener('click', () => {
   if (accepting) playSequence();
 });
 
+goalSlider.value = goal;
+goalSlider.addEventListener('input', () => {
+  goal = Number(goalSlider.value);
+  train.show(streak, goal);
+  try { localStorage.setItem(GOAL_KEY, goal); } catch { /* úložiště je zakázané */ }
+});
+
+train.show(streak, goal);
 layout();
 showNotice();
 setTimeout(showNotice, 1500); // hlasy se někdy načtou až po chvíli
