@@ -1,0 +1,51 @@
+# Katia Games
+
+Jednoduché hry pro malé děti. Webová aplikace (PWA), kterou jde nainstalovat na
+tablet i telefon a která funguje offline. Bez reklam, sledování a závislostí:
+čisté HTML, CSS, JavaScript a SVG.
+
+## Spuštění
+
+Stačí Node.js 20 nebo novější, nic se neinstaluje.
+
+```sh
+npm run dev      # vývoj na http://localhost:8000 (bez service workeru)
+npm run preview  # hotový build na http://localhost:8001 (včetně offline režimu)
+npm run build    # jen vytvoří dist/
+```
+
+## Jak přidat hru
+
+Vytvoř složku `src/games/<id>/`, nejsnáz kopií existující hry. Musí obsahovat:
+
+| Soubor | Účel |
+| --- | --- |
+| `game.json` | `title`, `color` (barva dlaždice) a nepovinné `order` |
+| `icon.svg` | obrázek na dlaždici |
+| `index.html` | samotná hra |
+
+Do rozcestníku i offline režimu se hra zařadí sama. Všechny její soubory musí být
+v její složce nebo v `src/shared/` a cesty musí být relativní.
+
+Pomůcky v `src/shared/`:
+
+- `game.js`: `setupGame()`, `svg()`, `celebrate()`, `shuffle()`, `random()`, `fitGrid()`
+- `sound.js`: `playSound('tap' | 'pop' | 'oops' | 'good' | 'win')`, `say('text')` (český hlas zařízení)
+- `pictures.js`: hotové SVG obrázky s českými názvy
+
+Zásady pro hry: ovládání dotykem bez čtení, velké cíle, žádné prohry ani časový tlak.
+
+## Offline režim
+
+Po otevření rozcestníku se na pozadí stáhnou všechny hry. Zelená tečka na dlaždici
+znamená, že hra funguje offline. Po změně se stahují znovu jen změněné hry a nová
+verze se zapne na rozcestníku, ne uprostřed hry.
+
+## Nasazení
+
+Každý push do `main` nasadí web přes GitHub Actions. V repozitáři je potřeba jednou
+nastavit **Settings → Pages → Source: GitHub Actions**.
+
+## Licence
+
+[MIT](LICENSE)

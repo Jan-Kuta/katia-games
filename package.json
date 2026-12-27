@@ -1,0 +1,14 @@
+{
+  "name": "katia-games",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline hry pro malé děti (PWA)",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node scripts/serve.mjs src 8000",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/build.mjs && node scripts/serve.mjs dist 8001"
+  }
+}

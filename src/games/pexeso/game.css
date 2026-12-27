@@ -1,0 +1,9 @@
+body { background: linear-gradient(#ffd9e4, #fff2d6); }
+
+.card { cursor: pointer; outline: none; }
+.card:focus-visible .back, .card:focus-visible .front > rect { stroke: #3a3042; stroke-width: 4; }
+/* Otočení: karta se zúží, vymění se strana a zase se rozšíří. */
+.back, .front { transition: transform .16s; }
+.front, .card.open .back { transform: scaleX(0); }
+.card.open .front { transform: scaleX(1); transition-delay: .16s; }
+.card:not(.open) .back { transition-delay: .16s; }

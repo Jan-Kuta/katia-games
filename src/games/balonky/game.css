@@ -1,0 +1,5 @@
+body { background: linear-gradient(#8fd6ff, #dff5ff); }
+
+.balloon, .sun, .cloud { cursor: pointer; }
+.sun, .cloud, .burst { transform-box: fill-box; transform-origin: center; }
+.balloon.popped { pointer-events: none; }

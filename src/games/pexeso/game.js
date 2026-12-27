@@ -1,0 +1,103 @@
+import { celebrate, fitGrid, setupGame, shuffle, svg } from '../../shared/game.js';
+import { playSound } from '../../shared/sound.js';
+import { pictures } from '../../shared/pictures.js';
+
+const LEVELS = [2, 3, 4, 6, 8]; // počet dvojic, po výhře se přidává
+const TOP = 80; // místo pro tlačítko domů
+
+setupGame();
+const scene = document.querySelector('#scene');
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+let level = 0;
+let cards = [];
+let open = [];
+let found = 0;
+
+function makeCard(name) {
+  const picture = svg('g');
+  picture.innerHTML = pictures[name];
+  const element = svg('g', { class: 'card', role: 'button', tabindex: 0, 'aria-label': 'Kartička' },
+    svg('g', { class: 'back' },
+      svg('rect', { x: -46, y: -46, width: 92, height: 92, rx: 14, fill: '#7b6fd6' }),
+      svg('circle', { r: 24, fill: '#a89ff0' }),
+      svg('circle', { r: 11, fill: '#7b6fd6' })),
+    svg('g', { class: 'front' },
+      svg('rect', { x: -46, y: -46, width: 92, height: 92, rx: 14, fill: '#fff' }),
+      picture));
+  const card = { name, element, picture, slot: svg('g', {}, element) };
+  element.addEventListener('pointerdown', () => turn(card));
+  element.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    turn(card);
+  });
+  return card;
+}
+
+/** Rozmístí karty do mřížky, ve které budou co největší. */
+function layout() {
+  const width = innerWidth;
+  const height = innerHeight - TOP;
+  scene.setAttribute('viewBox', `0 0 ${innerWidth} ${innerHeight}`);
+  const { size, columns, rows } = fitGrid(cards.length, width - 20, height - 20, 240);
+  cards.forEach(({ slot }, i) => {
+    const x = width / 2 + (i % columns - (columns - 1) / 2) * size;
+    const y = TOP + height / 2 + (Math.floor(i / columns) - (rows - 1) / 2) * size;
+    slot.setAttribute('transform', `translate(${x} ${y}) scale(${size / 100})`);
+  });
+}
+
+function wiggle({ picture }) {
+  picture.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-14deg) scale(1.12)' },
+    { transform: 'rotate(14deg) scale(1.12)' }, { transform: 'rotate(0)' }], 500);
+}
+
+async function turn(card) {
+  if (card.matched) { // nalezené obrázky si jde dál pohladit
+    playSound('tap');
+    wiggle(card);
+    return;
+  }
+  if (open.length === 2 || open.includes(card)) return;
+  open.push(card);
+  playSound('tap');
+  card.element.classList.add('open');
+  card.element.setAttribute('aria-label', card.name);
+  if (open.length < 2) return;
+
+  const [first, second] = open;
+  if (first.name === second.name) {
+    first.matched = second.matched = true;
+    open = [];
+    found++;
+    const finished = found === cards.length / 2;
+    await wait(350);
+    playSound('good');
+    wiggle(first);
+    wiggle(second);
+    if (!finished) return;
+    await wait(600);
+    await celebrate();
+    level = Math.min(level + 1, LEVELS.length - 1);
+    start();
+  } else {
+    await wait(1100);
+    for (const { element } of open) {
+      element.classList.remove('open');
+      element.setAttribute('aria-label', 'Kartička');
+    }
+    open = [];
+  }
+}
+
+function start() {
+  const names = shuffle(Object.keys(pictures)).slice(0, LEVELS[level]);
+  cards = shuffle([...names, ...names]).map(makeCard);
+  open = [];
+  found = 0;
+  scene.replaceChildren(...cards.map((card) => card.slot));
+  layout();
+}
+
+start();
+addEventListener('resize', layout);

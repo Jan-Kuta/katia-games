@@ -1,0 +1,52 @@
+body { min-height: 100dvh; background: linear-gradient(#bfe8ff, #e9f8d8) fixed; }
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(16px, env(safe-area-inset-top)) 20px 8px;
+}
+h1 { margin: 0; font-size: clamp(1.6rem, 6vw, 2.6rem); }
+
+#mute .off, #mute[aria-pressed="false"] .on { display: none; }
+#mute[aria-pressed="false"] .off { display: inline; }
+
+#games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(42vw, 220px), 1fr));
+  gap: 20px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 12px 20px max(24px, env(safe-area-inset-bottom));
+}
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 32px;
+  background: var(--tile);
+  color: inherit;
+  text-decoration: none;
+  font-size: clamp(1.1rem, 4vw, 1.5rem);
+  font-weight: 700;
+  box-shadow: 0 6px 0 rgb(0 0 0 / .15);
+  transition: transform .12s;
+}
+.tile:active { transform: translateY(4px) scale(.98); }
+.tile img { width: 100%; aspect-ratio: 1; }
+.tile.unavailable { filter: grayscale(1); opacity: .5; }
+/* Zelená tečka = hra je stažená a funguje offline. */
+.tile.ready::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 14px;
+  height: 14px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #35a853;
+}
