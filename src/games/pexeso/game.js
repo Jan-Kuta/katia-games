@@ -1,6 +1,7 @@
 import { celebrate, fitGrid, setupGame, shuffle, svg } from '../../shared/game.js';
-import { playSound } from '../../shared/sound.js';
+import { playSound, say } from '../../shared/sound.js';
 import { pictures } from '../../shared/pictures.js';
+import { similar } from './similar.js';
 
 const LEVELS = [2, 3, 4, 6, 8]; // počet dvojic, po výhře se přidává
 const TOP = 80; // místo pro tlačítko domů
@@ -8,14 +9,38 @@ const TOP = 80; // místo pro tlačítko domů
 setupGame();
 const scene = document.querySelector('#scene');
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function drawing(name) {
+  const picture = svg('g');
+  picture.innerHTML = pictures[name];
+  return picture;
+}
+function photo(file) {
+  return svg('g', {}, svg('image', { href: `podobne/${file}.webp`, x: -44, y: -34.4, width: 88, height: 68.8 }));
+}
+
+// Verze hry: názvy, ze kterých se vybírá, a dvojice obrázků pro daný název.
+const versions = {
+  stejne: {
+    names: Object.keys(pictures),
+    pair: (name) => [drawing(name), drawing(name)],
+  },
+  podobne: {
+    names: Object.keys(similar),
+    pair(name) {
+      const [file, count] = similar[name];
+      const numbers = shuffle(Array.from({ length: count }, (_, i) => i + 1));
+      return [photo(`${file}-${numbers[0]}`), photo(`${file}-${numbers[1]}`)];
+    },
+  },
+};
+let version;
 let level = 0;
 let cards = [];
 let open = [];
 let found = 0;
 
-function makeCard(name) {
-  const picture = svg('g');
-  picture.innerHTML = pictures[name];
+function makeCard(name, picture) {
   const element = svg('g', { class: 'card', role: 'button', tabindex: 0, 'aria-label': 'Kartička' },
     svg('g', { class: 'back' },
       svg('rect', { x: -46, y: -46, width: 92, height: 92, rx: 14, fill: '#7b6fd6' }),
@@ -75,8 +100,9 @@ async function turn(card) {
     playSound('good');
     wiggle(first);
     wiggle(second);
+    const spoken = say(card.name);
     if (!finished) return;
-    await wait(600);
+    await Promise.all([spoken, wait(600)]);
     await celebrate();
     level = Math.min(level + 1, LEVELS.length - 1);
     start();
@@ -91,13 +117,21 @@ async function turn(card) {
 }
 
 function start() {
-  const names = shuffle(Object.keys(pictures)).slice(0, LEVELS[level]);
-  cards = shuffle([...names, ...names]).map(makeCard);
+  const { names, pair } = versions[version];
+  const chosen = shuffle(names).slice(0, LEVELS[level]);
+  cards = shuffle(chosen.flatMap((name) => pair(name).map((picture) => makeCard(name, picture))));
   open = [];
   found = 0;
   scene.replaceChildren(...cards.map((card) => card.slot));
   layout();
 }
 
-start();
+for (const button of document.querySelectorAll('#start button')) {
+  button.addEventListener('click', () => {
+    version = button.value;
+    document.querySelector('#start').hidden = true;
+    playSound('tap');
+    start();
+  });
+}
 addEventListener('resize', layout);
