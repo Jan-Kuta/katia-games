@@ -48,7 +48,7 @@ body { background: linear-gradient(#d9d0ff, #e2f6ff); }
   justify-content: center;
   gap: 20px;
   padding: 0 20px calc(var(--train) + 30px);
-  background: rgb(217 208 255 / .75);
+  background: linear-gradient(#d9d0ff, #e2f6ff);
 }
 #start button {
   width: min(36vmin, 200px);

@@ -1,6 +1,6 @@
 // Sluchová paměť: zazní řada věcí a dítě je ve stejném pořadí vyťuká.
 // Řadu říká tablet, nebo ji ukáže a pojmenuje rodič.
-import { celebrate, fitGrid, random, setupGame, shuffle, svg } from '../../shared/game.js';
+import { celebrate, fitGrid, isCalm, random, setupGame, shuffle, svg, throwStars } from '../../shared/game.js';
 import { canSpeak, isSoundOn, playSound, say } from '../../shared/sound.js';
 import { pictures } from '../../shared/pictures.js';
 import { animals } from './animals.js';
@@ -84,7 +84,7 @@ const versions = {
         svg('rect', { class: 'glow', x: -55, y: -45, width: 110, height: 90, rx: 14, fill: '#ffc928' }),
         svg('g', {},
           svg('rect', { x: -49, y: -39, width: 98, height: 78, rx: 10, fill: '#fff' }),
-          svg('image', { class: 'photo', href: `zvirata/${animals[name]}.webp`, x: -47, y: -36.7, width: 94, height: 73.4 })),
+          svg('image', { class: 'photo', href: `../../shared/obrazky/zvirata/${animals[name]}.webp`, x: -47, y: -36.7, width: 94, height: 73.4 })),
       ];
     },
   },
@@ -222,37 +222,13 @@ function animate({ picture }, ...transforms) {
 async function cheer(index) {
   playSound('cheer');
   field.classList.remove('listening'); // při oslavě ať všechno září
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!calm) {
+  if (!isCalm()) {
     things.forEach(({ picture }, i) => picture.animate(
       ['none', 'translateY(-26px) scale(1.15) rotate(-10deg)', 'none', 'translateY(-14px) rotate(10deg)', 'none'].map((transform) => ({ transform })),
       { duration: 800, delay: i * 40, easing: 'ease-out' }));
-    throwStars(train.center(index));
   }
+  throwStars(train.center(index));
   await train.hop(index);
-}
-
-function throwStars([x, y]) {
-  const layer = svg('svg', { class: 'confetti', viewBox: `0 0 ${innerWidth} ${innerHeight}` });
-  document.body.append(layer);
-  const colors = ['#ffd54a', '#ff5d73', '#4db6e8', '#6cc551', '#b07be0'];
-  const flights = Array.from({ length: 34 }, (_, i) => {
-    const star = svg('path', {
-      d: 'M0-15L4.500-5 15-4 7 3.500 9.500 14 0 8.500-9.500 14-7 3.500-15-4-4.500-5z',
-      fill: colors[i % colors.length], stroke: '#fff', 'stroke-width': 2, 'stroke-linejoin': 'round',
-    });
-    layer.append(star);
-    const dx = random(-.5, .5) * Math.min(innerWidth, 900);
-    const up = random(.3, .8) * innerHeight;
-    const size = random(.8, 1.9);
-    const turn = random(-360, 360);
-    return star.animate([
-      { transform: `translate(${x}px, ${y}px) scale(.2)`, opacity: 1, easing: 'cubic-bezier(.1, .7, .4, 1)' },
-      { transform: `translate(${x + dx * .8}px, ${y - up}px) rotate(${turn}deg) scale(${size})`, opacity: 1, offset: .55, easing: 'ease-in' },
-      { transform: `translate(${x + dx}px, ${y - up * .45}px) rotate(${turn * 1.6}deg) scale(${size * .6})`, opacity: 0 },
-    ], { duration: random(1100, 1700), delay: random(0, 150), fill: 'both' }).finished;
-  });
-  Promise.all(flights).then(() => layer.remove());
 }
 
 async function choose(thing) {

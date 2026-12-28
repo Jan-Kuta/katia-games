@@ -1,4 +1,4 @@
-// Zvířata z kartiček: název, který se vysloví, a soubor ve složce zvirata/.
+// Zvířata z kartiček: název, který se vysloví, a soubor ve složce src/shared/obrazky/zvirata/.
 export const animals = {
   pes: 'pes', kočka: 'kocka', holub: 'holub', kachna: 'kachna', kohout: 'kohout', slepice: 'slepice',
   kráva: 'krava', králík: 'kralik', koza: 'koza', ovce: 'ovce', labuť: 'labut', kůň: 'kun',

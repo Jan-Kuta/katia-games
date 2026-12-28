@@ -1,0 +1,27 @@
+body { background: linear-gradient(#27305e, #6a5a94); transition: background-color 1s; }
+#scene { transition: background 1.5s; }
+body.day { background: linear-gradient(#9fdcff, #fff0cf); }
+.dark { transition: opacity 1.2s; }
+.glow { opacity: 0; transition: opacity 1.2s; }
+.lit .dark { opacity: 0; }
+.lit .glow { opacity: 1; }
+.lit .bulb { fill: #ffe37a; }
+.room, .placed { cursor: pointer; }
+.stars { transition: opacity 1.5s; }
+.day .stars { opacity: 0; }
+
+#again {
+  position: fixed;
+  z-index: 6;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: clamp(72px, 14vh, 120px);
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: #6cc551;
+  box-shadow: 0 6px 0 #4f9a39;
+  translate: -50%;
+  cursor: pointer;
+}
+#again svg { width: 70%; fill: #fff; stroke: #fff; stroke-width: 2; stroke-linejoin: round; }

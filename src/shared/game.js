@@ -46,6 +46,8 @@ export function setupGame() {
   addEventListener('contextmenu', (event) => event.preventDefault());
 }
 
+export const isCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /** Fanfára a konfety. Vrátí Promise, který se splní po skončení. */
 export async function celebrate() {
   playSound('win');
@@ -54,8 +56,7 @@ export async function celebrate() {
   const layer = svg('svg', { class: 'confetti', viewBox: `0 0 ${width} ${height}` });
   document.body.append(layer);
   const colors = ['#ff5d73', '#ffd54a', '#4db6e8', '#6cc551', '#b07be0'];
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const pieces = Array.from({ length: calm ? 0 : 70 }, (_, i) => {
+  const pieces = Array.from({ length: isCalm() ? 0 : 70 }, (_, i) => {
     const piece = svg('rect', { width: 14, height: 14, rx: i % 2 ? 7 : 2, fill: colors[i % colors.length] });
     layer.append(piece);
     const x = random(0, width);
@@ -66,4 +67,29 @@ export async function celebrate() {
   });
   await Promise.all([...pieces, new Promise((resolve) => setTimeout(resolve, 2200))]);
   layer.remove();
+}
+
+/** Z bodu na obrazovce vytrysknou hvězdičky. */
+export function throwStars([x, y], count = 34) {
+  if (isCalm()) return;
+  const layer = svg('svg', { class: 'confetti', viewBox: `0 0 ${innerWidth} ${innerHeight}` });
+  document.body.append(layer);
+  const colors = ['#ffd54a', '#ff5d73', '#4db6e8', '#6cc551', '#b07be0'];
+  const flights = Array.from({ length: count }, (_, i) => {
+    const star = svg('path', {
+      d: 'M0-15L4.500-5 15-4 7 3.500 9.500 14 0 8.500-9.500 14-7 3.500-15-4-4.500-5z',
+      fill: colors[i % colors.length], stroke: '#fff', 'stroke-width': 2, 'stroke-linejoin': 'round',
+    });
+    layer.append(star);
+    const dx = random(-.5, .5) * Math.min(innerWidth, 900);
+    const up = random(.3, .8) * innerHeight;
+    const size = random(.8, 1.9);
+    const turn = random(-360, 360);
+    return star.animate([
+      { transform: `translate(${x}px, ${y}px) scale(.2)`, opacity: 1, easing: 'cubic-bezier(.1, .7, .4, 1)' },
+      { transform: `translate(${x + dx * .8}px, ${y - up}px) rotate(${turn}deg) scale(${size})`, opacity: 1, offset: .55, easing: 'ease-in' },
+      { transform: `translate(${x + dx}px, ${y - up * .45}px) rotate(${turn * 1.6}deg) scale(${size * .6})`, opacity: 0 },
+    ], { duration: random(1100, 1700), delay: random(0, 150), fill: 'both' }).finished;
+  });
+  Promise.all(flights).then(() => layer.remove());
 }

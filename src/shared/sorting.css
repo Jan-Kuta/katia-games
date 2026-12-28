@@ -1,0 +1,45 @@
+/* Společný vzhled třídicích her. */
+.card { cursor: grab; }
+.card.held { cursor: grabbing; }
+.bubble { cursor: pointer; }
+
+#sorting-start {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 16px;
+  padding: max(84px, env(safe-area-inset-top)) 16px 16px;
+}
+#sorting-start button {
+  width: min(calc(50vw - 24px), 300px, 40vh);
+  padding: 12px;
+  border: 0;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 6px 0 rgb(0 0 0 / .15);
+  color: inherit;
+  font: inherit;
+  font-size: clamp(.9rem, 2.4vmin, 1.25rem);
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+#sorting-start button:active { transform: translateY(4px); }
+#sorting-start .pictures { display: flex; gap: 6px; margin-bottom: 8px; }
+#sorting-start img { flex: 1; min-width: 0; aspect-ratio: 1.28; object-fit: contain; border-radius: 10px; }
+
+#sorting-controls {
+  position: fixed;
+  z-index: 10;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  gap: 10px;
+}
+@media (max-height: 480px) {
+  #sorting-start { padding: 12px 12px 12px 84px; gap: 12px; }
+}

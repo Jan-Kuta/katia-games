@@ -38,6 +38,18 @@ zvířátkem: srst, velký čumák, rohy.
 Současných osm cviků (špičky, paty, čáp, míček, píďalka, sbírání, tleskání, kroužky) je
 dočasný výběr bez posouzení fyzioterapeutem. Po dodání je upravit podle obrázku.
 
+## Třídicí hry
+
+Příšerky, Vláček, Domeček a Práskání sdílejí `src/shared/cards.js` (kategorie a kartičky)
+a `src/shared/sorting.js`. Které kategorie se spolu hrají, určuje `SETS` v `game.js` každé hry.
+
+- Nový obrázek: kartička 320×250 WebP do `src/shared/obrazky/<složka>/` a řádek v `cards.js`.
+  Věci do domečku jsou SVG 100×100 a potřebují i místo v `domecek/rooms.js`.
+- Příšerky nesmí jíst zvířátka. Zvířátka patří jen do Vláčku a Práskání.
+- Rybník nekombinovat s mořem, farmou ani ptáky, protože ryba, kachna a čáp by patřily do obojího.
+- Chyba je legrace, ne prohra: věc se vrátí a dítě zkouší dál.
+- Zdrojová PDF s kartičkami jsou v `IGNORE/ucitelnice/` (není v gitu).
+
 ## Ověření změn
 
 Automatické testy nejsou. Po změně spustit `npm run build` (zkontroluje `game.json` a povinné
