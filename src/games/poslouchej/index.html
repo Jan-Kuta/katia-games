@@ -17,6 +17,9 @@
   <button id="replay" class="round-button" type="button" aria-label="Zopakovat" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5q3 3.5 0 7M18.5 6q5 6 0 12"/></svg>
   </button>
+  <div id="ear" aria-hidden="true" hidden>
+    <svg viewBox="0 0 100 100"><path d="M28 42a24 24 0 1 1 46 9c-5 9-14 11-15 22-1 13-19 17-25 4" fill="#ffd9b8" stroke="#3a3042" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 43a12 12 0 1 1 22 6c-4 5-10 5-11 12" fill="none" stroke="#3a3042" stroke-width="5" stroke-linecap="round"/><path d="M12 32q-6 12 0 24M88 30q7 13 0 27" fill="none" stroke="#6cc551" stroke-width="6" stroke-linecap="round"/></svg>
+  </div>
   <p id="turn" role="status" hidden></p>
   <div id="train" role="img"></div>
   <div id="start">
@@ -27,6 +30,7 @@
     </div>
     <div id="modes" role="radiogroup" aria-label="Kdo říká řadu">
       <label><input type="radio" name="mode" value="auto">Říká tablet</label>
+      <label><input type="radio" name="mode" value="tezky">Tablet bez obrázků</label>
       <label><input type="radio" name="mode" value="rodic">Říká rodič</label>
     </div>
     <div id="sliders">

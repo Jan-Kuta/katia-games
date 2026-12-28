@@ -1,5 +1,5 @@
 // Sluchová paměť: zazní řada věcí a dítě je ve stejném pořadí vyťuká.
-// Řadu říká tablet, nebo ji ukáže a pojmenuje rodič.
+// Řadu říká tablet (v těžším režimu bez obrázků), nebo ji ukáže a pojmenuje rodič.
 import { celebrate, fitGrid, isCalm, random, setupGame, shuffle, svg, throwStars } from '../../shared/game.js';
 import { canSpeak, isSoundOn, playSound, say } from '../../shared/sound.js';
 import { pictures } from '../../shared/pictures.js';
@@ -22,6 +22,7 @@ const scene = document.querySelector('#scene');
 const replay = document.querySelector('#replay');
 const startScreen = document.querySelector('#start');
 const notice = document.querySelector('#notice');
+const ear = document.querySelector('#ear');
 const turn = document.querySelector('#turn');
 const levelSlider = document.querySelector('#level');
 const levelValue = document.querySelector('#level-value');
@@ -40,7 +41,9 @@ let goal = loadGoal();
 let streak = 0; // obsazené vagónky: úspěch přidá, chyba ubere
 let accepting = false; // na tahu je dítě
 let showing = false; // rodič právě ukazuje řadu
-let manual = load(MODE_KEY) === 'rodic';
+const MODES = ['auto', 'tezky', 'rodic'];
+let mode = MODES.includes(load(MODE_KEY)) ? load(MODE_KEY) : 'auto';
+let manual = mode === 'rodic';
 let progressY = 0;
 
 function load(key) {
@@ -157,8 +160,18 @@ async function playSequence() {
   setAccepting(false);
   position = 0;
   showProgress();
+  // Bez hlasu by dítě v těžším režimu nemělo podle čeho hrát, proto se obrázky ukážou.
+  const hidden = mode === 'tezky' && isSoundOn() && canSpeak();
+  field.classList.toggle('hiding', hidden);
+  ear.hidden = !hidden;
   await wait(600);
-  for (const thing of sequence) {
+  for (const thing of hidden ? sequence : []) {
+    ear.classList.add('word');
+    await Promise.all([say(thing.name), wait(900)]);
+    ear.classList.remove('word');
+    await wait(350);
+  }
+  for (const thing of hidden ? [] : sequence) {
     field.append(thing.slot); // zvětšená věc musí být nad sousedními
     thing.element.classList.add('active');
     const [spoken] = await Promise.all([say(thing.name), wait(900)]);
@@ -166,6 +179,8 @@ async function playSequence() {
     thing.element.classList.remove('active');
     await wait(350);
   }
+  field.classList.remove('hiding');
+  ear.hidden = true;
   setAccepting(true);
 }
 
@@ -315,9 +330,10 @@ for (const input of document.querySelectorAll('input[name="version"]')) {
 }
 
 for (const input of document.querySelectorAll('input[name="mode"]')) {
-  input.checked = (input.value === 'rodic') === manual;
+  input.checked = input.value === mode;
   input.addEventListener('change', () => {
-    manual = input.value === 'rodic';
+    mode = input.value;
+    manual = mode === 'rodic';
     save(MODE_KEY, input.value);
     layout();
   });

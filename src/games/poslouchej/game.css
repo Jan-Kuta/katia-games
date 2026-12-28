@@ -19,6 +19,21 @@ body { background: linear-gradient(#d9d0ff, #e2f6ff); }
 #replay[hidden], #start[hidden], #turn[hidden] { display: none; }
 #replay:disabled { opacity: .4; }
 
+/* Těžší režim: při předříkávání jsou obrázky schované a svítí jen ucho. */
+.hiding .thing { opacity: 0; pointer-events: none; }
+#ear {
+  position: fixed;
+  z-index: 3;
+  inset: 0 0 var(--train);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+#ear[hidden] { display: none; }
+#ear svg { width: min(46vmin, 300px); }
+#ear.word svg { animation: ear .45s ease-in-out infinite alternate; }
+@keyframes ear { to { transform: scale(1.14); } }
+
 /* V rodičovském režimu ukazuje, kdo je na tahu. */
 #turn {
   position: fixed;
@@ -80,7 +95,8 @@ body { background: linear-gradient(#d9d0ff, #e2f6ff); }
 #versions label:has(:checked), #modes label:has(:checked) { border-color: #6cc551; }
 #versions label:has(:focus-visible), #modes label:has(:focus-visible) { outline: 4px solid #3a3042; }
 #versions input, #modes input { position: absolute; opacity: 0; pointer-events: none; }
-#modes label { padding: 8px 14px; }
+#modes { align-items: stretch; }
+#modes label { display: grid; place-items: center; max-width: 9.5em; padding: 8px 12px; line-height: 1.15; }
 #versions img { display: block; height: min(80px, 13vh); aspect-ratio: 1.28; margin: 0 auto; border-radius: 10px; }
 
 .photo { clip-path: inset(0 round 8px); }
@@ -125,7 +141,7 @@ body { background: linear-gradient(#d9d0ff, #e2f6ff); }
   #sliders { flex-direction: row; justify-content: center; gap: 20px; font-size: .85rem; }
   #sliders label { flex: 1; }
   #versions, #modes { justify-content: center; }
-  #modes label { padding: 3px 12px; }
+  #modes label { max-width: none; padding: 3px 10px; font-size: .9rem; }
   #versions img { height: 44px; }
   #sliders input { width: 100%; height: 28px; }
   #notice { font-size: .85rem; }

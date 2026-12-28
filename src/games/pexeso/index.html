@@ -14,6 +14,7 @@
 </head>
 <body>
   <svg id="scene"></svg>
+  <p id="mistakes" hidden></p>
   <div id="start">
     <button type="button" value="stejne">
       <span><img src="stejne.svg" alt=""><img src="stejne.svg" alt=""></span>Stejné
@@ -21,6 +22,9 @@
     <button type="button" value="podobne">
       <span><img src="podobne/boty-1.webp" alt=""><img src="podobne/boty-2.webp" alt=""></span>Podobné
     </button>
+    <label>Kolik dvojic: <output id="pairs-value"></output>
+      <input id="pairs" type="range" step="1">
+    </label>
   </div>
 </body>
 </html>

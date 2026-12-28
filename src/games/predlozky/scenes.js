@@ -7,6 +7,7 @@
 //   base  bod, na kterém bude předmět stát
 //   clip  viditelná oblast, když předmět něco zakrývá (v koši, za kládou)
 //   max   největší rozměr předmětu, když je místa málo
+// Scéna může mít extra: SVG dokreslené do obrázku (třeba polička pod věc vedle hodin).
 
 const item = (file, who, whom, size = 100, verb = 'je') => ({ file, who, whom, size, verb });
 const spot = (area, base, extra = {}) => ({ area, base, ...extra });
@@ -17,6 +18,7 @@ export const scenes = {
     title: 'Pokoj',
     width: 1200,
     height: 800,
+    extra: '<path d="M590 297v14M638 297v14" stroke="#c79a63" stroke-width="6"/><path d="M578 288h70v10h-70z" fill="#e2bb86"/><path d="M578 296h70v3h-70z" fill="#c79a63"/>',
     items: [
       item('auto', 'autíčko', 'autíčko'),
       item('mic', 'míč', 'míč', 80),
@@ -33,23 +35,42 @@ export const scenes = {
       place('na', 'na postel', 'na posteli', spot([80, 450, 345, 650], [262, 605])),
       place('na', 'na stůl', 'na stole', spot([360, 380, 680, 510], [425, 494])),
       place('na', 'na židli', 'na židli', spot([460, 480, 585, 605], [518, 588], { max: 82 })),
-      place('na', 'na poličku', 'na poličce', spot([225, 170, 565, 285], [298, 277], { max: 90 })),
+      place('na', 'na poličku', 'na poličce', spot([225, 170, 565, 285], [298, 277], { max: 90 }), spot([575, 215, 650, 300], [613, 289], { max: 66 })),
       place('na', 'na koberec', 'na koberci', spot([270, 685, 1030, 800], [640, 780])),
       place('na', 'na skříň', 'na skříni', spot([980, 10, 1200, 150], [1125, 119])),
+      place('na', 'na krabici', 'na krabici', spot([770, 0, 915, 115], [843, 99], { max: 86 })),
       place('pod', 'pod stůl', 'pod stolem', spot([365, 530, 670, 675], [425, 660], { max: 84 })),
       place('pod', 'pod židli', 'pod židlí', spot([455, 600, 590, 695], [518, 668], { max: 62 })),
       place('pod', 'pod postel', 'pod postelí',
         spot([190, 610, 360, 790], [280, 716], { clip: [[208, 684], [346, 612], [420, 612], [420, 800], [208, 800]] })),
+      place('pod', 'pod obraz', 'pod obrazem', spot([255, 185, 370, 290], [313, 277], { max: 78 })),
+      place('pod', 'pod okno', 'pod oknem', spot([10, 425, 145, 565], [88, 548], { max: 88 })),
       place('do', 'do koše', 'v koši',
         spot([680, 520, 768, 660], [724, 636], { max: 84, clip: [[600, 400], [850, 400], [850, 592], [600, 592]] })),
       place('do', 'do knihovny', 'v knihovně', spot([785, 165, 970, 555], [870, 546], { max: 88 })),
+      place('do', 'do šuplíku', 'v šuplíku',
+        spot([965, 540, 1085, 695], [1026, 646], { max: 74, clip: [[940, 480], [1110, 480], [1110, 621], [1034, 616], [975, 584], [940, 565]] })),
       place('vedle', 'vedle koše', 'vedle koše',
         spot([610, 580, 700, 730], [652, 700], { max: 84 }), spot([745, 580, 840, 730], [797, 700], { max: 84 })),
       place('vedle', 'vedle lampy', 'vedle lampy', spot([500, 370, 700, 505], [560, 494], { max: 84 })),
       place('vedle', 'vedle kytky', 'vedle kytky', spot([1020, 600, 1170, 800], [1096, 752], { max: 95 })),
+      place('vedle', 'vedle židle', 'vedle židle',
+        spot([580, 590, 685, 725], [628, 690], { max: 84 }), spot([375, 590, 462, 725], [418, 690], { max: 80 })),
+      place('vedle', 'vedle postele', 'vedle postele', spot([215, 650, 440, 800], [305, 770], { max: 95 })),
+      place('vedle', 'vedle knížek na poličce', 'vedle knížek na poličce',
+        spot([225, 180, 362, 290], [318, 277], { max: 80 }), spot([497, 180, 570, 290], [528, 277], { max: 56 })),
+      place('vedle', 'vedle skříně', 'vedle skříně',
+        spot([880, 600, 995, 770], [932, 716], { max: 84 }), spot([1070, 600, 1200, 800], [1106, 766], { max: 90 })),
+      place('vedle', 'vedle hodin', 'vedle hodin', spot([570, 190, 655, 310], [613, 289], { max: 66 })),
+      place('vedle', 'vedle krabice', 'vedle krabice', spot([893, 60, 990, 175], [934, 160], { max: 70 })),
       place('mezi', 'mezi postel a stůl', 'mezi postelí a stolem', spot([285, 580, 440, 750], [358, 712], { max: 84 })),
       place('před', 'před skříň', 'před skříní', spot([930, 600, 1140, 800], [1010, 760])),
       place('před', 'před knihovnu', 'před knihovnou', spot([770, 600, 985, 780], [875, 735])),
+      place('před', 'před stůl', 'před stolem',
+        spot([360, 655, 480, 800], [418, 742]), spot([570, 655, 690, 800], [628, 742])),
+      place('před', 'před židli', 'před židlí', spot([435, 660, 615, 800], [522, 762])),
+      place('před', 'před postel', 'před postelí', spot([0, 680, 240, 800], [104, 795], { max: 92 })),
+      place('před', 'před koš', 'před košem', spot([665, 630, 785, 790], [724, 738], { max: 88 })),
     ],
   },
   les: {

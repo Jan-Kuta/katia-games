@@ -5,6 +5,7 @@ import { scenes } from './scenes.js';
 
 const TASKS_PER_ROUND = 5;
 const MISTAKES_TO_HINT = 2; // po tolika chybách se správné místo rozsvítí
+const TAP = 10; // menší posun prstu je klepnutí, ne tažení
 const TOLERANCE = 25; // o kolik smí dítě místo minout (v souřadnicích scény)
 const MIX = 'vše';
 const TOP = 84;
@@ -14,6 +15,7 @@ setupGame();
 const root = document.querySelector('#scene');
 const startScreen = document.querySelector('#start');
 const taskButton = document.querySelector('#task');
+const backButton = document.querySelector('#back');
 const taskText = taskButton.querySelector('span');
 
 const background = svg('g');
@@ -28,12 +30,13 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let scene;
 let places = [];
 let queue = [];
-let onPlace = new Map(); // místo → předmět, který na něm leží
+let onPlace = new Map(); // místo → { holder, base } předmětu, který na něm leží
 let task;
 let done = 0;
 let roundLength = TASKS_PER_ROUND;
 let mistakes = 0;
 let accepting = false;
+let session = 0; // zvýší se při návratu na výběr, rozběhlé animace pak skončí
 let view = { x: 0, y: 0, scale: 1, trayX: 0, trayY: 0, itemSize: 100 };
 
 function picture(file, size) {
@@ -88,8 +91,10 @@ async function flyBack() {
   const { x, y } = task;
   const { trayX, trayY } = view;
   const started = performance.now();
+  const current = session;
   await new Promise((resolve) => {
     requestAnimationFrame(function step(now) {
+      if (current !== session) return resolve();
       const t = Math.min(1, Math.max(0, now - started) / 350);
       const eased = 1 - (1 - t) ** 2;
       moveItem(x + (trayX - x) * eased, y + (trayY - 8 - y) * eased);
@@ -141,8 +146,14 @@ function putDown(spot) {
     holder.prepend(svg('clipPath', { id }, svg('polygon', { points: spot.clip.join(' ') })));
     image.setAttribute('clip-path', `url(#${id})`);
   }
-  onPlace.get(place)?.remove();
-  onPlace.set(place, holder);
+  // Nová věc nahradí tu, která leží na stejném místě (třeba na poličce i pod obrazem).
+  for (const [key, other] of onPlace) {
+    const near = Math.abs(other.base[0] - spot.base[0]) < 45 && Math.abs(other.base[1] - spot.base[1]) < 45;
+    if (key !== place && !near) continue;
+    other.holder.remove();
+    onPlace.delete(key);
+  }
+  onPlace.set(place, { holder, base: spot.base });
   placed.append(holder);
 }
 
@@ -180,21 +191,30 @@ function grab(event) {
   const { element } = task;
   const offsetX = task.x - event.clientX;
   const offsetY = task.y - event.clientY;
+  const start = [event.clientX, event.clientY];
+  let moved = false;
+  const current = session;
   task.pointer = event.pointerId;
   element.setPointerCapture(event.pointerId);
   element.classList.add('held');
   playSound('tap');
 
   const move = (e) => {
-    if (e.pointerId === task.pointer) moveItem(e.clientX + offsetX, e.clientY + offsetY);
+    if (current !== session || e.pointerId !== task.pointer) return;
+    moved ||= Math.hypot(e.clientX - start[0], e.clientY - start[1]) > TAP;
+    if (moved) moveItem(e.clientX + offsetX, e.clientY + offsetY);
   };
   const release = (e) => {
-    if (e.pointerId !== task.pointer) return;
+    if (current !== session || e.pointerId !== task.pointer) return;
     element.removeEventListener('pointermove', move);
     element.removeEventListener('pointerup', release);
     element.removeEventListener('pointercancel', release);
     element.classList.remove('held');
     task.pointer = undefined;
+    if (!moved) {
+      if (e.type === 'pointerup') say(instruction()); // klepnutí na věc zopakuje zadání
+      return;
+    }
     drop(e.type === 'pointerup' ? [[task.x, task.y], [e.clientX, e.clientY]] : []);
   };
   element.addEventListener('pointermove', move);
@@ -204,12 +224,14 @@ function grab(event) {
 
 async function drop(points) {
   accepting = false;
+  const current = session;
   const spot = findSpot(points);
   if (!spot) {
     // Puštění mimo scénu není chyba, předmět se jen vrátí.
     const mistake = points.length > 0 && insideScene(...points[0]);
     if (mistake) playSound('oops');
     await flyBack();
+    if (current !== session) return;
     accepting = true;
     if (!mistake) return;
     mistakes++;
@@ -228,10 +250,13 @@ async function drop(points) {
   const answer = `${sentence(item.who)} ${item.verb} ${place.at}.`;
   taskText.textContent = answer;
   await wait(450);
+  if (current !== session) return;
   await Promise.all([say(answer), wait(1800)]);
+  if (current !== session) return;
 
   if (done === roundLength) {
     await celebrate();
+    if (current !== session) return;
     clearRound();
   }
   nextTask();
@@ -296,12 +321,32 @@ document.querySelector('#play').addEventListener('click', () => {
   background.replaceChildren(
     svg('rect', { width: scene.width, height: scene.height, rx: 30, fill: '#fff' }),
     svg('image', { href: `obrazky/${sceneId}.webp`, width: scene.width, height: scene.height, style: 'clip-path: inset(0 round 30px)' }));
+  if (scene.extra) {
+    const extra = svg('g');
+    extra.innerHTML = scene.extra;
+    background.append(extra);
+  }
   startScreen.hidden = true;
   taskButton.hidden = false;
+  backButton.hidden = false;
   layout();
   clearRound();
   playSound('tap');
   nextTask();
+});
+/** Zpátky na výběr scény a předložky. */
+backButton.addEventListener('click', () => {
+  session++;
+  accepting = false;
+  task = undefined;
+  scene = undefined;
+  queue = [];
+  globalThis.speechSynthesis?.cancel();
+  playSound('tap');
+  for (const layer of [background, placed, hints, tray, hand]) layer.replaceChildren();
+  taskButton.hidden = true;
+  backButton.hidden = true;
+  startScreen.hidden = false;
 });
 taskButton.addEventListener('click', () => {
   if (accepting) say(instruction());

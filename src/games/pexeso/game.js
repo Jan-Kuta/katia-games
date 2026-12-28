@@ -3,11 +3,17 @@ import { playSound, say } from '../../shared/sound.js';
 import { pictures } from '../../shared/pictures.js';
 import { similar } from './similar.js';
 
-const LEVELS = [2, 3, 4, 6, 8]; // počet dvojic, po výhře se přidává
+const PAIRS_KEY = 'katia-games:pexeso:pairs';
+const FIRST_PAIRS = 2;
+const MAX_PAIRS = 8;
+// Kolik chyb na jednu dvojici ještě stačí na postup. Chyba je každá otočená dvojice, která k sobě
+// nepatří. Část jich je nevyhnutelná, protože dítě karty poprvé jen odkrývá.
+const MISTAKES_PER_PAIR = 1.5;
 const TOP = 80; // místo pro tlačítko domů
 
 setupGame();
 const scene = document.querySelector('#scene');
+const score = document.querySelector('#mistakes');
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function drawing(name) {
@@ -35,7 +41,8 @@ const versions = {
   },
 };
 let version;
-let level = 0;
+let pairs = loadPairs(); // po kole s málo chybami přibude jedna dvojice, pamatuje se do příště
+let mistakes = 0;
 let cards = [];
 let open = [];
 let found = 0;
@@ -57,6 +64,23 @@ function makeCard(name, picture) {
     turn(card);
   });
   return card;
+}
+
+function loadPairs() {
+  let saved;
+  try { saved = Number(localStorage.getItem(PAIRS_KEY)); } catch { /* úložiště je zakázané */ }
+  return Number.isInteger(saved) && saved >= FIRST_PAIRS && saved <= MAX_PAIRS ? saved : FIRST_PAIRS;
+}
+
+function setPairs(value) {
+  pairs = Math.max(FIRST_PAIRS, Math.min(MAX_PAIRS, value));
+  try { localStorage.setItem(PAIRS_KEY, pairs); } catch { /* úložiště je zakázané */ }
+}
+
+const allowedMistakes = () => Math.floor(pairs * MISTAKES_PER_PAIR);
+
+function showMistakes() {
+  score.textContent = `Chyby: ${mistakes} (max. ${allowedMistakes()})`;
 }
 
 /** Rozmístí karty do mřížky, ve které budou co největší. */
@@ -103,10 +127,13 @@ async function turn(card) {
     const spoken = say(card.name);
     if (!finished) return;
     await Promise.all([spoken, wait(600)]);
+    // Při mnoha chybách se hraje znovu se stejným počtem karet. Uloží se hned, i kdyby dítě při oslavě odešlo.
+    if (mistakes <= allowedMistakes()) setPairs(pairs + 1);
     await celebrate();
-    level = Math.min(level + 1, LEVELS.length - 1);
     start();
   } else {
+    mistakes++;
+    showMistakes();
     await wait(1100);
     for (const { element } of open) {
       element.classList.remove('open');
@@ -118,13 +145,25 @@ async function turn(card) {
 
 function start() {
   const { names, pair } = versions[version];
-  const chosen = shuffle(names).slice(0, LEVELS[level]);
+  const chosen = shuffle(names).slice(0, pairs);
   cards = shuffle(chosen.flatMap((name) => pair(name).map((picture) => makeCard(name, picture))));
   open = [];
   found = 0;
+  mistakes = 0;
+  score.hidden = false;
+  showMistakes();
   scene.replaceChildren(...cards.map((card) => card.slot));
   layout();
 }
+
+const slider = document.querySelector('#pairs');
+const pairsValue = document.querySelector('#pairs-value');
+Object.assign(slider, { min: FIRST_PAIRS, max: MAX_PAIRS, value: pairs });
+pairsValue.textContent = pairs;
+slider.addEventListener('input', () => {
+  setPairs(Number(slider.value));
+  pairsValue.textContent = pairs;
+});
 
 for (const button of document.querySelectorAll('#start button')) {
   button.addEventListener('click', () => {
