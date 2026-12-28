@@ -31,3 +31,12 @@ p:last-child { margin-bottom: 0; }
 }
 .github { background: #3a3042; color: #fff; }
 .coffee { background: #ffdd00; color: #3a3042; }
+.mail {
+  display: inline-block;
+  padding: 8px 0;
+  color: inherit;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
+}
