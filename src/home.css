@@ -3,10 +3,10 @@ body { min-height: 100dvh; background: linear-gradient(#bfe8ff, #e9f8d8) fixed; 
 header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 12px;
   padding: max(16px, env(safe-area-inset-top)) 20px 8px;
 }
-h1 { margin: 0; font-size: clamp(1.6rem, 6vw, 2.6rem); }
+h1 { flex: 1; margin: 0; font-size: clamp(1.6rem, 6vw, 2.6rem); }
 
 #mute .off, #mute[aria-pressed="false"] .on { display: none; }
 #mute[aria-pressed="false"] .off { display: inline; }

@@ -1,0 +1,33 @@
+body { min-height: 100dvh; background: linear-gradient(#bfe8ff, #e9f8d8) fixed; }
+
+header, main { max-width: 680px; margin: 0 auto; }
+header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: max(16px, env(safe-area-inset-top)) 20px 8px;
+}
+h1 { margin: 0; font-size: clamp(1.6rem, 6vw, 2.6rem); }
+h2 { margin: 0 0 8px; font-size: 1.3rem; }
+
+main {
+  display: grid;
+  gap: 16px;
+  padding: 12px 20px max(24px, env(safe-area-inset-bottom));
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+section { padding: 20px; border-radius: 24px; background: #fff; }
+section[hidden], .link[hidden] { display: none; }
+p { margin: 0 0 12px; }
+p:last-child { margin-bottom: 0; }
+
+.link {
+  display: inline-block;
+  padding: 12px 22px;
+  border-radius: 28px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.github { background: #3a3042; color: #fff; }
+.coffee { background: #ffdd00; color: #3a3042; }

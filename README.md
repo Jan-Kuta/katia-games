@@ -47,6 +47,11 @@ Rozcestník sám nabídne instalaci (`src/install.js`). V Chromu, Edgi a Samsung
 Internetu ji spustí tlačítko, na iPhonu a iPadu se ukáže návod. Po odmítnutí se
 nabídka měsíc neobjeví. Vyzkoušet jde přes `npm run preview`.
 
+## Stránka o hrách
+
+`src/info.html` se otevírá tlačítkem „i“ na rozcestníku. Adresy GitHubu a Buy Me
+a Coffee se vyplňují nahoře v `src/info.js`; prázdný odkaz se nezobrazí.
+
 ## Nasazení
 
 Každý push do `main` nasadí web přes GitHub Actions. V repozitáři je potřeba jednou
