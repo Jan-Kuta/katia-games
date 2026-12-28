@@ -17,6 +17,7 @@
   <button id="replay" class="round-button" type="button" aria-label="Zopakovat" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5q3 3.5 0 7M18.5 6q5 6 0 12"/></svg>
   </button>
+  <p id="turn" role="status" hidden></p>
   <div id="train" role="img"></div>
   <div id="start">
     <button type="button" aria-label="Hrát"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button>
@@ -24,9 +25,18 @@
       <label><input type="radio" name="version" value="veci"><img src="veci.svg" alt="">Věci</label>
       <label><input type="radio" name="version" value="zvirata"><img src="zvirata/pes.webp" alt="">Zvířata</label>
     </div>
-    <label class="goal">Kolik vagónků, než se hra ztíží
-      <input id="goal" type="range" min="1" max="8" step="1">
-    </label>
+    <div id="modes" role="radiogroup" aria-label="Kdo říká řadu">
+      <label><input type="radio" name="mode" value="auto">Říká tablet</label>
+      <label><input type="radio" name="mode" value="rodic">Říká rodič</label>
+    </div>
+    <div id="sliders">
+      <label>Kolik věcí v řadě: <output id="level-value"></output>
+        <input id="level" type="range" min="1" max="9" step="1">
+      </label>
+      <label>Kolik vagónků, než se hra ztíží
+        <input id="goal" type="range" min="1" max="8" step="1">
+      </label>
+    </div>
     <p id="notice" role="status"></p>
   </div>
 </body>

@@ -15,10 +15,11 @@ const SOUNDS = {
   pop: [[700, 160, 0, .12]],
   oops: [[330, 260, 0, .16], [260, 210, .16, .22]],
   good: [[523, 523, 0, .14], [784, 784, .12, .22]],
+  cheer: [[523, 523, 0, .12], [659, 659, .1, .12], [784, 784, .2, .12], [1047, 1047, .3, .3], [1319, 1319, .3, .3], [1568, 2093, .55, .35]],
   win: [[523, 523, 0, .16], [659, 659, .15, .16], [784, 784, .3, .16], [1047, 1047, .45, .45]],
 };
 
-/** Přehraje 'tap', 'pop', 'oops', 'good' nebo 'win'. */
+/** Přehraje 'tap', 'pop', 'oops', 'good', 'cheer' nebo 'win'. */
 export function playSound(name) {
   if (!isSoundOn() || !globalThis.AudioContext) return;
   context ??= new AudioContext();

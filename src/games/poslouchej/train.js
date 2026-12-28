@@ -26,11 +26,19 @@ export function createTrain(element) {
       element.setAttribute('aria-label', `Vláček: ${full} z ${total}`);
     },
     /** Nadskočení právě připojeného vagónku. */
-    hop(index) {
-      return wagons[index].animate([
-        { transform: 'none' }, { transform: 'translateY(-35%) scale(1.15)' },
-        { transform: 'none' }, { transform: 'translateY(-10%)' }, { transform: 'none' },
-      ], { duration: 700, easing: 'ease-out' }).finished;
+    async hop(index) {
+      element.classList.add('cheering'); // vagónek smí vyskočit z rámečku
+      await wagons[index].animate([
+        { transform: 'none' }, { transform: 'translateY(-90%) scale(1.6) rotate(-8deg)' },
+        { transform: 'translateY(-80%) scale(1.6) rotate(8deg)' },
+        { transform: 'none' }, { transform: 'translateY(-20%)' }, { transform: 'none' },
+      ], { duration: 1300, easing: 'ease-in-out' }).finished;
+      element.classList.remove('cheering');
+    },
+    /** Střed vagónku na obrazovce. */
+    center(index) {
+      const { left, top, width, height } = wagons[index].getBoundingClientRect();
+      return [left + width / 2, top + height / 2];
     },
     /** Plný vlak odjede doleva. Zpátky ho vrátí arrive(). */
     depart() {
