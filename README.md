@@ -41,6 +41,12 @@ Po otevření rozcestníku se na pozadí stáhnou všechny hry. Zelená tečka n
 znamená, že hra funguje offline. Po změně se stahují znovu jen změněné hry a nová
 verze se zapne na rozcestníku, ne uprostřed hry.
 
+## Přidání na plochu
+
+Rozcestník sám nabídne instalaci (`src/install.js`). V Chromu, Edgi a Samsung
+Internetu ji spustí tlačítko, na iPhonu a iPadu se ukáže návod. Po odmítnutí se
+nabídka měsíc neobjeví. Vyzkoušet jde přes `npm run preview`.
+
 ## Nasazení
 
 Každý push do `main` nasadí web přes GitHub Actions. V repozitáři je potřeba jednou

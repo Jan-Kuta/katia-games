@@ -1,3 +1,4 @@
+import { setupInstall } from './install.js';
 import { isSoundOn, playSound, setSoundOn } from './shared/sound.js';
 
 const list = document.querySelector('#games');
@@ -69,5 +70,6 @@ async function startOffline() {
   addEventListener('offline', showStatus);
 }
 
+setupInstall();
 showGames();
 startOffline().catch((err) => console.info('Offline režim není dostupný:', err.message));
