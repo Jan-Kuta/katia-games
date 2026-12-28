@@ -1,7 +1,7 @@
 // Adresy odkazů. Dokud je některá prázdná, její odkaz se na stránce neukáže.
 const LINKS = {
-  github: '', // https://github.com/<uživatel>/<repozitář>
-  coffee: '', // https://buymeacoffee.com/<uživatel>
+  github: 'https://github.com/Jan-Kuta/katia-games',
+  coffee: 'https://buymeacoffee.com/pu7hc1y',
 };
 
 for (const [id, url] of Object.entries(LINKS)) {
