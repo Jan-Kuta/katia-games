@@ -3,7 +3,7 @@
 //   lens    = ukázat zvětšené chodidlo v lupě
 //   preview = čas, ze kterého je obrázek na kartičce
 import { svg } from '../../shared/game.js';
-import { GROUND } from './figure.js';
+import { GROUND } from '../../shared/dredik.js';
 
 const smooth = (p) => { const c = Math.max(0, Math.min(1, p)); return c * c * (3 - 2 * c); };
 const swing = (t, period) => .5 - .5 * Math.cos((t / period) * 2 * Math.PI);

@@ -37,6 +37,12 @@ async function showGames() {
     list.append(tile);
     tiles.set(id, tile);
   }
+  // Poslední pole není hra, ale úkolníček nápadů pro rodiče.
+  const ideas = document.createElement('a');
+  ideas.className = 'tile ideas';
+  ideas.href = 'napady.html';
+  ideas.append(Object.assign(document.createElement('img'), { src: 'napady.svg', alt: '' }), 'Nápady');
+  list.append(ideas);
   showStatus();
 }
 

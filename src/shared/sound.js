@@ -31,6 +31,9 @@ const SOUNDS = {
   quack: [[520, 330, 0, .13, 'sawtooth'], [500, 310, .19, .15, 'sawtooth']],
   ring: steps(10, .07, (i) => [i % 2 ? 1500 : 1200, i % 2 ? 1500 : 1200, .06]),
   strum: [[196, 196, 0, .7], [247, 247, .06, .7], [294, 294, .12, .7], [392, 392, .18, .9]],
+  clap: [[1500, 900, 0, .09, 'noise']],
+  cluck: [[1500, 420, 0, .05], [500, 260, .04, .05]],
+  stomp: [[130, 45, 0, .16]],
   whoosh: [[260, 900, 0, .25]],
   light: [[523, 523, 0, .2], [659, 659, .15, .2], [784, 784, .3, .2], [659, 659, .45, .2], [784, 784, .6, .2], [1047, 1047, .75, .6], [1319, 1319, .75, .6]],
   win: [[523, 523, 0, .16], [659, 659, .15, .16], [784, 784, .3, .16], [1047, 1047, .45, .45]],
@@ -43,8 +46,22 @@ export function playSound(name) {
   if (context.state !== 'running') context.resume();
   for (const [from, to, delay, length, type = 'triangle'] of SOUNDS[name]) {
     const start = context.currentTime + delay;
-    const tone = context.createOscillator();
     const volume = context.createGain();
+    if (type === 'noise') { // šum přes filtr, třeba tlesknutí
+      const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * length), context.sampleRate);
+      buffer.getChannelData(0).forEach((_, i, data) => { data[i] = Math.random() * 2 - 1; });
+      const noise = context.createBufferSource();
+      const filter = context.createBiquadFilter();
+      noise.buffer = buffer;
+      filter.type = 'bandpass';
+      filter.frequency.value = from;
+      volume.gain.setValueAtTime(.7, start);
+      volume.gain.exponentialRampToValueAtTime(.001, start + length);
+      noise.connect(filter).connect(volume).connect(context.destination);
+      noise.start(start);
+      continue;
+    }
+    const tone = context.createOscillator();
     tone.type = type;
     tone.frequency.setValueAtTime(from, start);
     tone.frequency.exponentialRampToValueAtTime(to, start + length);

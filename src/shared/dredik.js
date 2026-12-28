@@ -1,6 +1,6 @@
 // Dredík: dlouhonohý pakůň s dredy. Kostra se skládá za běhu, póza určuje jen
 // polohu boků, rukou a chodidel, kolena a lokty se dopočítají.
-import { svg } from '../../shared/game.js';
+import { svg } from './game.js';
 
 export const GROUND = 400;
 const FUR = '#8fa9c9';
@@ -109,9 +109,18 @@ function createArm(color) {
     svg('circle', { r: 13, fill: color }),
     ...[-28, 0, 28].map((a) => svg('ellipse', { cy: 11, rx: 5, ry: 8, fill: color, transform: `rotate(${a})` })),
     svg('ellipse', { cx: -11, cy: -1, rx: 7, ry: 4.500, fill: color, transform: 'rotate(35)' }));
+  // Zavřená pěst, případně se zdviženým palcem. Kreslí se vždy zpříma.
+  const thumb = svg('path', { d: 'M-5-8V-25', stroke: color, 'stroke-width': 11, 'stroke-linecap': 'round' });
+  const fist = svg('g', { visibility: 'hidden' }, thumb,
+    svg('rect', { x: -15, y: -13, width: 30, height: 27, rx: 11, fill: color }),
+    svg('path', { d: 'M1-6h11M1 0h12M1 6h11', stroke: INK, 'stroke-opacity': .4, 'stroke-width': 2.500, 'stroke-linecap': 'round' }));
   return {
-    element: svg('g', {}, limb, hand),
-    update(shoulder, target, bend) {
+    element: svg('g', {}, limb, hand, fist),
+    update(shoulder, target, bend, gesture) {
+      hand.setAttribute('visibility', gesture ? 'hidden' : 'inherit');
+      fist.setAttribute('visibility', gesture ? 'inherit' : 'hidden');
+      thumb.setAttribute('visibility', gesture === 'thumb' ? 'inherit' : 'hidden');
+      fist.setAttribute('transform', `translate(${at(target)}) scale(1.25)`);
       const elbow = joint(shoulder, target, 62, bend);
       limb.setAttribute('d', limbPath(shoulder, elbow, target));
       const angle = Math.atan2(target[1] - elbow[1], target[0] - elbow[0]) / DEG - 90;
@@ -141,6 +150,85 @@ function createStrand([start, bend, end, bead], side) {
   };
 }
 
+let mouths = 0;
+
+/**
+ * Pohyblivá pusa pro povely. Souřadnice jsou v hlavě: nos má y = 18, rty 36, brada 52.
+ *   w, open, curve  šířka, otevření a úsměv
+ *   lips    'show', 'hidden' (schované), 'over' (spodní přes horní), 'pucker' (našpulené)
+ *   teeth   ukázat zuby;  tongue [x, y] = špička jazyka, undefined = schovaný
+ *   puff    nafouknuté tváře;  suck = vtažené tváře;  bump [x, y] = boule od jazyka
+ *   stick   dřívko mezi rty;  blow 0 až 1 = foukání
+ */
+function createMouth() {
+  const id = `pusa-${mouths++}`;
+  const cheeks = [-1, 1].map((side) => ({ side, element: svg('circle', { fill: LIGHT, stroke: '#e2c9ae', 'stroke-width': 1.500 }) }));
+  const hollows = svg('path', { d: 'M-29 22Q-15 34-27 47M29 22Q15 34 27 47', fill: 'none', stroke: '#d3b394', 'stroke-width': 5, 'stroke-linecap': 'round' });
+  const bump = svg('circle', { r: 9.500, fill: '#fff6ea', stroke: '#d3b394', 'stroke-width': 2.500 });
+  const lips = svg('path', { fill: 'none', stroke: '#ea8f9f', 'stroke-width': 7, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+  const hole = svg('path', { fill: '#8a2843', stroke: INK, 'stroke-width': 1.600, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+  const clip = svg('path');
+  const upper = svg('path', { fill: '#fff', stroke: '#cfd4de', 'stroke-width': .8 });
+  const lower = svg('path', { fill: '#fff', stroke: '#cfd4de', 'stroke-width': .8 });
+  const teeth = svg('g', { 'clip-path': `url(#${id})` }, upper, lower);
+  const tongue = svg('path', { fill: 'none', stroke: '#ff6f93', 'stroke-width': 12, 'stroke-linecap': 'round' });
+  const groove = svg('path', { fill: 'none', stroke: '#d94f74', 'stroke-width': 1.800, 'stroke-linecap': 'round' });
+  const over = svg('path', { fill: '#ea8f9f', stroke: INK, 'stroke-width': 1.600, 'stroke-linejoin': 'round' });
+  const kiss = svg('g', {}, svg('path', { d: 'M0-9C5-12 11-7 9 0 11 7 5 12 0 9-5 12-11 7-9 0-11-7-5-12 0-9z', fill: '#ea8f9f', stroke: INK, 'stroke-width': 1.400 }),
+    svg('path', { d: 'M0-7v3M0 7V4M-6 0h2M6 0H4', stroke: '#b85f72', 'stroke-width': 1.500, 'stroke-linecap': 'round' }), svg('ellipse', { rx: 2.600, ry: 3, fill: '#8a2843' }));
+  const stick = svg('rect', { x: -26, y: -3.500, width: 52, height: 7, rx: 3.500, fill: '#e8c48f', stroke: '#b98d55', 'stroke-width': 1.200 });
+  const air = svg('path', { d: 'M12 0h20M11 5l17 7M11-5l17-7', fill: 'none', stroke: '#7fc8ee', 'stroke-width': 3, 'stroke-linecap': 'round' });
+  const visible = (element, on) => element.setAttribute('visibility', on ? 'inherit' : 'hidden');
+  const row = (y, h, w) => Array.from({ length: 8 }, (_, i) => `M${-w + (i * w) / 4} ${y}h${w / 4}v${h}h${-w / 4}z`).join('');
+  return {
+    element: svg('g', {}, svg('clipPath', { id }, clip), hollows, ...cheeks.map((c) => c.element), bump, lips, hole, teeth, tongue, groove, over, kiss, stick, air),
+    update({ w = 15, open = 0, curve = 5, lips: look = 'show', teeth: bare = false, tongue: tip, puff = 0, suck = 0, bump: lump, stick: holds = false, blow = 0 }) {
+      const y = 36;
+      const pucker = look === 'pucker';
+      const corner = y - curve * .4;
+      const d = `M${-w} ${corner}Q0 ${y + curve * 1.2 - open * .5} ${w} ${corner}Q${w * .75} ${y + curve + open * 1.5} 0 ${y + curve * .8 + open * 1.1}T${-w} ${corner}z`;
+      const shut = open < .5;
+      const line = `M${-w} ${corner}Q0 ${y + curve * 1.4} ${w} ${corner}`;
+      lips.setAttribute('d', shut ? line : d);
+      hole.setAttribute('d', shut ? line : d);
+      hole.setAttribute('fill', shut ? 'none' : '#8a2843');
+      hole.setAttribute('stroke-width', look === 'hidden' ? 2.6 : 1.600);
+      clip.setAttribute('d', d);
+      upper.setAttribute('d', row(y - 9, 9 + curve * .6 + open * .28, w));
+      lower.setAttribute('d', row(y + curve * .6 + open * .34, 20, w));
+      over.setAttribute('d', `M${-w} ${y + 1}Q0 ${y - 13} ${w} ${y + 1}Q0 ${y + 13} ${-w} ${y + 1}z`);
+      kiss.setAttribute('transform', `translate(0 ${y})`);
+      visible(lips, look === 'show');
+      visible(hole, !pucker && look !== 'over');
+      visible(teeth, bare && !shut);
+      visible(over, look === 'over');
+      visible(kiss, pucker);
+      visible(tongue, Boolean(tip));
+      visible(groove, Boolean(tip));
+      if (tip) {
+        const root = [tip[0] * .25, y + curve * .6 + open * .75];
+        const bend = [tip[0] * .5, (root[1] + tip[1]) / 2 + (tip[1] < y ? 3 : 0)];
+        tongue.setAttribute('d', `M${at(root)}Q${at(bend)} ${at(tip)}`);
+        groove.setAttribute('d', `M${at(root)}Q${at(bend)} ${at(mix(root, tip, .8))}`);
+      }
+      for (const { side, element } of cheeks) {
+        visible(element, puff > .05);
+        element.setAttribute('cx', side * (25 + puff * 7));
+        element.setAttribute('cy', 32);
+        element.setAttribute('r', 7 + puff * 10);
+      }
+      visible(hollows, suck > .3);
+      visible(bump, Boolean(lump));
+      if (lump) { bump.setAttribute('cx', round(lump[0])); bump.setAttribute('cy', round(lump[1])); }
+      visible(stick, holds);
+      stick.setAttribute('transform', `translate(0 ${y + 1})`);
+      visible(air, blow > .1);
+      air.setAttribute('transform', `translate(${blow * 6} ${y})`);
+      air.setAttribute('opacity', blow);
+    },
+  };
+}
+
 function createHead() {
   const both = (strands) => strands.flatMap((s) => [createStrand(s, -1), createStrand(s, 1)]);
   const back = both(BACK_HAIR);
@@ -152,6 +240,7 @@ function createHead() {
     svg('circle', { cx: 3.500, cy: -3, r: 2.800, fill: '#fff' }),
     svg('circle', { cx: -1, cy: 4.500, r: 1.400, fill: '#fff' }))));
   const mouth = svg('path', { fill: '#b8465a', stroke: INK, 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+  const rich = createMouth();
   const slots = SLOTS.map(([x, y]) => svg('g', { transform: `translate(${x} ${y}) scale(.75)` }));
   const element = svg('g', {},
     svg('g', {}, ...back.map((s) => s.element)),
@@ -167,14 +256,17 @@ function createHead() {
     svg('ellipse', { cx: 7, cy: 16, rx: 3, ry: 4, fill: '#b85f72' }),
     svg('ellipse', { cx: -34, cy: 24, rx: 7, ry: 5, fill: '#ff8f8f', opacity: .6 }),
     svg('ellipse', { cx: 34, cy: 24, rx: 7, ry: 5, fill: '#ff8f8f', opacity: .6 }),
-    mouth, eyes,
+    mouth, rich.element, eyes,
     svg('g', {}, ...front.map((s) => s.element)),
     svg('g', {}, ...slots));
   return {
     element, slots,
-    update(t, sway, bounce, happy) {
+    update(t, sway, bounce, happy, face) {
       for (const strand of [...back, ...front]) strand.update(sway, bounce);
-      const blink = t % 3.7 > 3.55 ? .12 : 1;
+      const blink = face?.eyes === 'closed' || t % 3.7 > 3.55 ? .12 : 1;
+      mouth.setAttribute('visibility', face ? 'hidden' : 'inherit');
+      rich.element.setAttribute('visibility', face ? 'inherit' : 'hidden');
+      if (face) rich.update(face);
       eyes.setAttribute('transform', `translate(0 ${-3 * (1 - blink)}) scale(1 ${blink})`);
       mouth.setAttribute('d', happy ? 'M-15 31Q0 35 15 31 11 47 0 47-11 47-15 31z' : 'M-13 33Q0 42 13 33 0 42-13 33z');
     },
@@ -208,6 +300,9 @@ export function createFigure() {
   /** Nastaví pózu, t je čas v sekundách. Vrátí konec prstů cvičící nohy. */
   function update(pose, t) {
     // V sedu na zemi jsou obě nohy před tělem.
+    // Když se obě ruce dotýkají obličeje nebo těla, musí být vidět i ta vzdálenější.
+    if (pose.handsFront && farArm.element !== element.lastChild) element.append(farArm.element);
+    if (!pose.handsFront && farArm.element !== element.firstChild) element.prepend(farArm.element);
     if (pose.floor && farLeg.element.previousSibling !== torso) torso.after(farLeg.element);
     if (!pose.floor && torso.previousSibling !== farLeg.element) torso.before(farLeg.element);
     const { hip, lean = 0, tilt = 0, hands, work, rest, other = false, happy = false } = pose;
@@ -228,7 +323,7 @@ export function createFigure() {
 
     torso.setAttribute('transform', `translate(${at(hip)}) rotate(${round(lean)})`);
     head.element.setAttribute('transform', `translate(${at(neck)}) rotate(${round(lean + tilt)})`);
-    head.update(t, sway + Math.sin(t * 1.7) * .03, bounce, happy);
+    head.update(t, sway + Math.sin(t * 1.7) * .03, bounce, happy, pose.face);
 
     const wag = Math.sin(t * 2.6) * 8;
     const root = up(-32, 0);
@@ -236,8 +331,8 @@ export function createFigure() {
     tail.setAttribute('d', `M${at(root)}Q${at([root[0] - 28, root[1] - 8])} ${at(end)}`);
     tuft.setAttribute('transform', `translate(${at(end)}) rotate(${round(20 + wag)})`);
 
-    nearArm.update(up(-27, -72), hands[0], pose.elbows?.[0] ?? 1);
-    farArm.update(up(27, -72), hands[1], pose.elbows?.[1] ?? -1);
+    nearArm.update(up(-27, -72), hands[0], pose.elbows?.[0] ?? 1, pose.gestures?.[0]);
+    farArm.update(up(27, -72), hands[1], pose.elbows?.[1] ?? -1, pose.gestures?.[1]);
     const spread = pose.spread ?? 9;
     const nearTip = nearLeg.update(up(-spread, 4), other ? rest : work);
     const farTip = farLeg.update(up(spread, 4), other ? work : rest);

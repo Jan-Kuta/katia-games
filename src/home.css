@@ -37,6 +37,7 @@ h1 { flex: 1; margin: 0; font-size: clamp(1.6rem, 6vw, 2.6rem); }
 }
 .tile:active { transform: translateY(4px) scale(.98); }
 .tile img { width: 100%; aspect-ratio: 1; }
+.tile.ideas { background: rgb(255 255 255 / .45); box-shadow: inset 0 0 0 4px rgb(255 255 255 / .9); }
 .tile.unavailable { filter: grayscale(1); opacity: .5; }
 /* Zelená tečka = hra je stažená a funguje offline. */
 .tile.ready::after {

@@ -23,20 +23,29 @@ zvířátkem: srst, velký čumák, rohy.
 
 | Soubor | Obsah |
 | --- | --- |
-| `figure.js` | Kostra postavičky. Póza určuje boky, ruce a chodidla, kolena a lokty se dopočítají. `GROUND` je výška země. |
+| `src/shared/dredik.js` | Kostra postavičky. Póza určuje boky, ruce a chodidla, kolena a lokty se dopočítají. `GROUND` je výška země. |
 | `exercises.js` | Seznam cviků: texty, pomůcky a `pose(t)`. Nový cvik se přidává sem. |
 | `timer.js` | Odpočet: housenka jí lístky (jeden = `LEAF_SECONDS`), pak se změní v motýla. |
 | `game.js` | Výběr cviku, průběh, pauza, lupa na chodidlo, odměna. |
 
 - Cvik: `id`, `title`, `text`, `color`, `preview` (čas pro obrázek na kartičce),
   `sided` (v půlce výměna nohy), `lens` (lupa) a `create()`.
-- Každý cvik má jednoho motýla: `WINGS` v `game.js` a `SLOTS` ve `figure.js` mají po osmi
+- Každý cvik má jednoho motýla: `WINGS` v `game.js` a `SLOTS` v `dredik.js` mají po osmi
   položkách. Při více než osmi cvicích je potřeba obě pole rozšířit.
 - `icon.svg` je vygenerovaný z `createFigure()` v póze Čáp. Po změně vzhledu ho vytvořit znovu.
 
 **Čeká se na podklady:** uživatelka má obrázek s popisem cviků, ale zatím ho neposlala.
 Současných osm cviků (špičky, paty, čáp, míček, píďalka, sbírání, tleskání, kroužky) je
 dočasný výběr bez posouzení fyzioterapeutem. Po dodání je upravit podle obrázku.
+
+## Hra Povely (`src/games/povely/`)
+
+Dredík řekne povel, dítě ho splní a rodič potvrdí „Povedlo se“. Seznam je v `commands.js`.
+
+- Povel: `text` (musí jít spojit přes „a potom“), `how` (vysvětlení), `group` (`pusa`/`telo`),
+  `camera` (`face`/`bust`/`body`), `pose(t)`, případně `beats` (zvuky), `show` a `alone`.
+- Pusu a jazyk kreslí `createMouth()` v `dredik.js`, použije se jen u pózy s `face`.
+- Výchozí je „Jen slovy“, dítě už je za napodobováním. Ukázka je volba na začátku.
 
 ## Třídicí hry
 
@@ -50,6 +59,11 @@ a `src/shared/sorting.js`. Které kategorie se spolu hrají, určuje `SETS` v `g
 - Rybník nekombinovat s mořem, farmou ani ptáky, protože ryba, kachna a čáp by patřily do obojího.
 - Chyba je legrace, ne prohra: věc se vrátí a dítě zkouší dál.
 - Zdrojová PDF s kartičkami jsou v `IGNORE/ucitelnice/` (není v gitu).
+
+## Nápady na další hry
+
+Plánované hry jsou v seznamu `IDEAS` v `src/napady.js`. Když uživatelka nadiktuje další
+nápady, patří tam. Vlastní nápady přidané přímo v aplikaci v repozitáři nejsou.
 
 ## Ověření změn
 

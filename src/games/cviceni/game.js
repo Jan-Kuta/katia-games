@@ -2,7 +2,7 @@
 import { celebrate, fitGrid, setupGame, svg } from '../../shared/game.js';
 import { playSound, say } from '../../shared/sound.js';
 import { dance, exercises } from './exercises.js';
-import { butterfly, createFigure, GROUND } from './figure.js';
+import { butterfly, createFigure, GROUND } from '../../shared/dredik.js';
 import { createTimer, leaf, LEAF_SECONDS, TIMER_HEIGHT } from './timer.js';
 
 const LENGTHS = [2, 3, 4, 6]; // počet lístků

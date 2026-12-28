@@ -54,6 +54,11 @@ nabídka měsíc neobjeví. Vyzkoušet jde přes `npm run preview`.
 `src/info.html` se otevírá tlačítkem „i“ na rozcestníku. Adresy GitHubu a Buy Me
 a Coffee se vyplňují nahoře v `src/info.js`; prázdný odkaz se nezobrazí.
 
+## Nápady na hry
+
+Poslední pole na rozcestníku otevírá úkolníček `src/napady.html`. Základní seznam je
+nahoře v `src/napady.js`, odškrtnutí a přidané nápady se ukládají jen v zařízení.
+
 ## Nasazení
 
 Každý push do `main` nasadí web přes GitHub Actions. V repozitáři je potřeba jednou
