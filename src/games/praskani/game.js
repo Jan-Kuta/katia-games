@@ -6,7 +6,7 @@ import { chooseSet, createCard, sprite, tween, wait } from '../../shared/sorting
 
 const SETS = [['ovoce', 'zelenina'], ['les', 'farma'], ['jidlo', 'hracky'], ['more', 'savana'], ['piti', 'sladkosti'], ['ptaci', 'savana']];
 const ANIMALS = new Set(['les', 'farma', 'more', 'savana', 'rybnik', 'ptaci']);
-const GOAL = 6;
+const MAX_GOAL = 6;
 const COLORS = ['#ff5d73', '#ff9f43', '#ffd54a', '#6cc551', '#4db6e8', '#b07be0'];
 
 setupGame();
@@ -22,6 +22,7 @@ let ids;
 let target; // co se má praskat
 let balloons = [];
 let collected = [];
+let goal = MAX_GOAL; // malá kategorie má míň políček, aby na výhru stačily obrázky
 let found = 0;
 let playing = false;
 let nextBalloon = 0;
@@ -32,31 +33,33 @@ function layout() {
   const width = innerWidth;
   const height = innerHeight;
   root.setAttribute('viewBox', `0 0 ${width} ${height}`);
-  const step = Math.min((width - 12) / GOAL, 130);
+  const step = Math.min((width - 12) / goal, 130);
   const size = (step * .92) / 100;
   view = { step, size, y: height - size * 40 - 12, balloon: Math.max(.9, Math.min(1.7, Math.min(width, height) / 430)) };
   hills.replaceChildren(
     svg('ellipse', { cx: width * .25, cy: height + 20, rx: width * .6, ry: size * 80 + 70, fill: '#9bdc7a' }),
     svg('ellipse', { cx: width * .85, cy: height + 30, rx: width * .55, ry: size * 80 + 60, fill: '#7fcb5e' }));
-  shelf.replaceChildren(...(ids ? Array.from({ length: GOAL }, (_, i) => svg('rect', {
+  shelf.replaceChildren(...(ids ? Array.from({ length: goal }, (_, i) => svg('rect', {
     x: slotX(i) - size * 50, y: view.y - size * 40, width: size * 100, height: size * 80, rx: size * 10, fill: '#fff', opacity: .45,
   })) : []));
   collected.forEach((card, i) => { if (!card.flying) card.set({ x: slotX(i), y: view.y, scale: size }); });
 }
-const slotX = (i) => innerWidth / 2 + (i - (GOAL - 1) / 2) * view.step;
+const slotX = (i) => innerWidth / 2 + (i - (goal - 1) / 2) * view.step;
 
-/** Další obrázek z kategorie, dokola a bez opakování za sebou. */
+/** Další obrázek z kategorie, který zrovna neletí a není posbíraný. Když žádný není, vrátí undefined. */
 function draw(id) {
-  if (!piles[id]?.length) piles[id] = shuffle(categories[id].items);
-  return piles[id].pop();
+  const isFree = (item) => !balloons.some((b) => b.item === item) && !collected.some((c) => c.item === item);
+  if (!piles[id]?.some(isFree)) piles[id] = shuffle(categories[id].items);
+  const index = piles[id].findIndex(isFree);
+  return index < 0 ? undefined : piles[id].splice(index, 1)[0];
 }
 
 function addBalloon() {
   const wanted = balloons.filter((b) => b.item.category === target).length;
   const others = ids.filter((id) => id !== target);
   const id = wanted < 2 || Math.random() < .45 ? target : others[Math.floor(random(0, others.length))];
-  const item = draw(id);
-  if (balloons.some((b) => b.item === item) || collected.some((c) => c.item === item)) return;
+  const item = draw(id) ?? draw(others[0]);
+  if (!item) return;
   const color = COLORS[Math.floor(random(0, COLORS.length))];
   const card = createCard(item);
   card.set({ y: -4, scale: .88 });
@@ -101,7 +104,7 @@ async function burst(balloon) {
     .finished.then(() => balloon.element.remove());
 
   const index = found++;
-  const done = found === GOAL;
+  const done = found === goal;
   if (done) playing = false;
   const card = createCard(item);
   falling.append(card.element);
@@ -150,6 +153,7 @@ function introduce() {
 async function startRound() {
   // Příště se praská ta druhá kategorie.
   target = target ? ids[(ids.indexOf(target) + 1) % ids.length] : ids[0];
+  goal = Math.min(MAX_GOAL, categories[target].items.length);
   collected = [];
   found = 0;
   task.textContent = `Práskni ${categories[target].want}!`;

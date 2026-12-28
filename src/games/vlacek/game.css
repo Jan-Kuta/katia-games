@@ -1,5 +1,5 @@
 body { background: #cdeeff; }
-.wagon { cursor: pointer; }
+.train { cursor: pointer; }
 .card.selected > rect { stroke: #ff9a4d; stroke-width: 7; stroke-opacity: 1; }
-.choosing .wagon .badge { animation: call .6s ease-in-out infinite alternate; }
+.choosing .train .badge { animation: call .6s ease-in-out infinite alternate; }
 @keyframes call { to { transform: scale(1.07); } }
