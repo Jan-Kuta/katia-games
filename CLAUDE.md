@@ -1,0 +1,46 @@
+# Katia Games
+
+Hry pro malé děti jako offline PWA. Čisté HTML, CSS, JavaScript (ES moduly) a SVG,
+žádné závislosti ani bundler. Spuštění, přidání hry, sdílené pomůcky a nasazení
+popisuje @README.md.
+
+## Pravidla
+
+- S uživatelkou se mluví česky. Česky jsou i texty ve hrách, komentáře, commity a README.
+  Názvy v kódu jsou anglicky, id her a cviků česky bez diakritiky.
+- Nepřidávat npm balíčky, externí fonty, CDN ani sledování. Vše musí fungovat offline.
+- Hry se ovládají dotykem a bez čtení: velké cíle, pokyny hlasem (`say()`), žádné prohry.
+  Odpočet jen hravý, nikdy jako tlak na dítě.
+- Soubory hry patří do její složky nebo do `src/shared/`, cesty jsou relativní.
+- Postavičky musí být vlastní, ne kopie filmových: web i repozitář jsou veřejné.
+- Push do `main` rovnou nasadí web. Commit a push jen na výslovné přání.
+- `dist/` je výstup buildu, needitovat. Service worker funguje jen v buildu (`npm run preview`).
+
+## Hra Cvičení (`src/games/cviceni/`)
+
+Cviky na ploché nohy předcvičuje Dredík, modrošedý pakůň s dredy. Má zůstat zjevně
+zvířátkem: srst, velký čumák, rohy.
+
+| Soubor | Obsah |
+| --- | --- |
+| `figure.js` | Kostra postavičky. Póza určuje boky, ruce a chodidla, kolena a lokty se dopočítají. `GROUND` je výška země. |
+| `exercises.js` | Seznam cviků: texty, pomůcky a `pose(t)`. Nový cvik se přidává sem. |
+| `timer.js` | Odpočet: housenka jí lístky (jeden = `LEAF_SECONDS`), pak se změní v motýla. |
+| `game.js` | Výběr cviku, průběh, pauza, lupa na chodidlo, odměna. |
+
+- Cvik: `id`, `title`, `text`, `color`, `preview` (čas pro obrázek na kartičce),
+  `sided` (v půlce výměna nohy), `lens` (lupa) a `create()`.
+- Každý cvik má jednoho motýla: `WINGS` v `game.js` a `SLOTS` ve `figure.js` mají po osmi
+  položkách. Při více než osmi cvicích je potřeba obě pole rozšířit.
+- `icon.svg` je vygenerovaný z `createFigure()` v póze Čáp. Po změně vzhledu ho vytvořit znovu.
+
+**Čeká se na podklady:** uživatelka má obrázek s popisem cviků, ale zatím ho neposlala.
+Současných osm cviků (špičky, paty, čáp, míček, píďalka, sbírání, tleskání, kroužky) je
+dočasný výběr bez posouzení fyzioterapeutem. Po dodání je upravit podle obrázku.
+
+## Ověření změn
+
+Automatické testy nejsou. Po změně spustit `npm run build` (zkontroluje `game.json` a povinné
+soubory) a hru projít v prohlížeči: počítač, mobil na výšku (390×844 a 360×640) i na šířku
+(844×390). Playwright tu není, snímky jdou pořídit přes `google-chrome --headless=new`
+a DevTools protokol z Node. Zvuk, český hlas a zhasínání obrazovky se zkouší na tabletu.
