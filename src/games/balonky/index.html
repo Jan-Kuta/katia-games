@@ -14,5 +14,15 @@
 </head>
 <body>
   <svg id="scene"></svg>
+  <button id="task" type="button" hidden><svg aria-hidden="true"></svg><span aria-live="polite"></span></button>
+  <button id="back" class="round-button" type="button" aria-label="Zpátky na výběr" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
+  </button>
+  <div id="start">
+    <button type="button" value="1">Jedna barva</button>
+    <button type="button" value="2">Jedna z mnoha</button>
+    <button type="button" value="3">Dvě barvy</button>
+    <button type="button" value="volne">Všechny</button>
+  </div>
 </body>
 </html>

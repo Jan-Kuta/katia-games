@@ -47,6 +47,12 @@ Dredík řekne povel, dítě ho splní a rodič potvrdí „Povedlo se“. Sezna
 - Pusu a jazyk kreslí `createMouth()` v `dredik.js`, použije se jen u pózy s `face`.
 - Výchozí je „Jen slovy“, dítě už je za napodobováním. Ukázka je volba na začátku.
 
+## Hra Balónky (`src/games/balonky/`)
+
+Procvičuje barvy: dítě praská jen hledanou barvu, jiná se zavrtí a řekne, jaká je. Úrovně jsou
+v `LEVELS`, `volne` je původní praskání všeho. Barvy v `COLORS` musí zůstat čisté a dobře
+rozeznatelné, `similar` hlídá, aby se v první úrovni nepotkaly podobné.
+
 ## Třídicí hry
 
 Příšerky, Vláčky, Domeček a Práskání sdílejí `src/shared/cards.js` (kategorie a kartičky)

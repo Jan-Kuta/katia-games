@@ -3,3 +3,59 @@ body { background: linear-gradient(#8fd6ff, #dff5ff); }
 .balloon, .sun, .cloud { cursor: pointer; }
 .sun, .cloud, .burst { transform-box: fill-box; transform-origin: center; }
 .balloon.popped { pointer-events: none; }
+.body { transform-box: fill-box; transform-origin: center; }
+[hidden] { display: none !important; }
+
+/* Hledaná barva, klepnutím se pokyn zopakuje. */
+#task {
+  position: fixed;
+  z-index: 4;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 164px);
+  min-height: 60px;
+  padding: 6px 18px;
+  border: 0;
+  border-radius: 26px;
+  background: rgb(255 255 255 / .92);
+  color: inherit;
+  font: inherit;
+  font-size: clamp(1rem, 4.2vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  cursor: pointer;
+}
+#task svg { flex: none; height: 54px; }
+#back { position: fixed; z-index: 10; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
+
+#start {
+  position: fixed;
+  z-index: 6;
+  inset: 84px 16px 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 260px));
+  place-content: center;
+  gap: 18px;
+}
+#start button {
+  padding: 12px 8px;
+  border: 6px solid transparent;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 6px 0 rgb(0 0 0 / .15);
+  color: inherit;
+  font: inherit;
+  font-size: clamp(1rem, 4.2vw, 1.4rem);
+  font-weight: 700;
+  cursor: pointer;
+}
+#start button[aria-current="true"] { border-color: #6cc551; }
+#start button:active { transform: translateY(4px); }
+#start svg { display: block; width: 100%; max-height: 24vh; margin-bottom: 6px; }
+@media (orientation: landscape) and (max-height: 480px) {
+  #start { grid-template-columns: repeat(4, minmax(0, 190px)); }
+}
