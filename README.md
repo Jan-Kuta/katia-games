@@ -37,6 +37,11 @@ Pomůcky v `src/shared/`:
 
 Zásady pro hry: ovládání dotykem bez čtení, velké cíle, žádné prohry ani časový tlak.
 
+## Oblíbené hry
+
+Hvězdička na dlaždici zařadí hru na začátek rozcestníku. Výběr se ukládá jen v zařízení,
+výchozí pořadí určuje `order` v `game.json`.
+
 ## Offline režim
 
 Po otevření rozcestníku se na pozadí stáhnou všechny hry. Zelená tečka na dlaždici

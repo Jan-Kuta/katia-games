@@ -5,6 +5,51 @@ const list = document.querySelector('#games');
 const mute = document.querySelector('#mute');
 const tiles = new Map();
 const ready = new Map();
+const FAVORITES_KEY = 'katia-games:oblibene';
+const favorites = loadFavorites(); // id her s hvězdičkou, řadí se na začátek
+
+function loadFavorites() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(FAVORITES_KEY));
+    return new Set(Array.isArray(saved) ? saved : []);
+  } catch {
+    return new Set();
+  }
+}
+
+/** Oblíbené hry první, uvnitř obou skupin zůstává původní pořadí. */
+function sortGames() {
+  const cells = [...tiles].map(([id, tile]) => ({ id, cell: tile.parentElement }));
+  const sorted = [...cells.filter(({ id }) => favorites.has(id)), ...cells.filter(({ id }) => !favorites.has(id))];
+  list.prepend(...sorted.map(({ cell }) => cell));
+}
+
+function createStar(id, title) {
+  const star = document.createElement('button');
+  star.type = 'button';
+  star.className = 'star';
+  star.setAttribute('aria-label', `Oblíbená hra: ${title}`);
+  star.setAttribute('aria-pressed', String(favorites.has(id)));
+  star.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.400 1.200 6.200L12 17.200 6.400 20.200l1.200-6.200L3 9.600l6.300-.8z"/></svg>';
+  star.addEventListener('click', () => {
+    if (!favorites.delete(id)) favorites.add(id);
+    try { localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favorites])); } catch { /* úložiště je zakázané */ }
+    star.setAttribute('aria-pressed', String(favorites.has(id)));
+    playSound('pop');
+    // Dlaždice na nové místo plynule přejedou, aby bylo vidět, kam se hra přesunula.
+    const cells = [...list.children];
+    const before = cells.map((cell) => cell.getBoundingClientRect());
+    sortGames();
+    star.focus({ preventScroll: true });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    cells.forEach((cell, i) => {
+      const after = cell.getBoundingClientRect();
+      const [x, y] = [before[i].x - after.x, before[i].y - after.y];
+      if (x || y) cell.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], { duration: 450, easing: 'ease-in-out' });
+    });
+  });
+  return star;
+}
 
 function showSound() {
   mute.setAttribute('aria-pressed', String(isSoundOn()));
@@ -34,9 +79,13 @@ async function showGames() {
     icon.src = `games/${id}/icon.svg`;
     icon.alt = '';
     tile.append(icon, title);
-    list.append(tile);
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.append(tile, createStar(id, title));
+    list.append(cell);
     tiles.set(id, tile);
   }
+  sortGames();
   // Poslední pole není hra, ale úkolníček nápadů pro rodiče.
   const ideas = document.createElement('a');
   ideas.className = 'tile ideas';
