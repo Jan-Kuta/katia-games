@@ -1,13 +1,14 @@
 // Cvičení na nožky: dítě si vybere cvik, postavička ho předcvičuje a housenka odpočítává čas.
 import { celebrate, fitGrid, setupGame, svg } from '../../shared/game.js';
 import { playSound, say } from '../../shared/sound.js';
-import { dance, exercises } from './exercises.js';
+import { dance, exercises, groups } from './exercises.js';
 import { butterfly, GROUND } from '../../shared/kostra.js';
 import { createFigure, createPicker } from '../../shared/postavicky.js';
 import { createTimer, leaf, LEAF_SECONDS, TIMER_HEIGHT } from './timer.js';
 
 const LENGTHS = [2, 3, 4, 6]; // počet lístků
 const DEFAULT_LENGTH = 3;
+const GROUP_KEY = 'katia-games:cviceni:group';
 const LENGTH_KEY = 'katia-games:cviceni:leaves';
 const WINGS = ['#ff7f9f', '#ffb52e', '#4db6e8', '#b07be0', '#6cc551', '#ff8a4c', '#f06ec0', '#35b8a6'];
 const VIEW = { x: 40, y: 0, width: 350, height: 415 }; // co musí být z pódia vidět
@@ -24,6 +25,7 @@ const task = document.querySelector('#task');
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const finished = new Set();
 let leaves = loadLength();
+let group = loadGroup();
 let session; // právě běžící cvičení
 
 function loadLength() {
@@ -34,13 +36,25 @@ function loadLength() {
   return DEFAULT_LENGTH;
 }
 
+function loadGroup() {
+  try {
+    const saved = localStorage.getItem(GROUP_KEY);
+    if (Object.hasOwn(groups, saved)) return saved;
+  } catch { /* úložiště je zakázané */ }
+  return Object.keys(groups)[0];
+}
+const inGroup = () => exercises.filter((exercise) => exercise.group === group);
+// Cviků je víc než barev a míst na hlavě, další motýl si sedne na místo prvního.
+const wing = (exercise) => WINGS[exercises.indexOf(exercise) % WINGS.length];
+const slot = (figure, exercise) => figure.slots[exercises.indexOf(exercise) % figure.slots.length];
+
 // ---- Výběr cviku ----
 
 function showMenu() {
   menu.hidden = false;
   controls.hidden = true;
   task.hidden = true;
-  cards.replaceChildren(...exercises.map((exercise, i) => {
+  cards.replaceChildren(...inGroup().map((exercise) => {
     const figure = createFigure();
     const parts = exercise.create();
     figure.behind.append(...parts.behind ?? []);
@@ -51,9 +65,9 @@ function showMenu() {
     card.type = 'button';
     card.className = 'card';
     card.style.setProperty('--card', exercise.color);
-    card.append(svg('svg', { viewBox: '42 5 340 415', 'aria-hidden': 'true' }, figure.element), exercise.title);
+    card.append(svg('svg', { viewBox: exercise.frame ?? '42 5 340 415', 'aria-hidden': 'true' }, figure.element), exercise.title);
     if (finished.has(exercise.id)) {
-      card.append(svg('svg', { class: 'reward', viewBox: '-28 -26 56 48', 'aria-hidden': 'true' }, butterfly(WINGS[i])));
+      card.append(svg('svg', { class: 'reward', viewBox: '-28 -26 56 48', 'aria-hidden': 'true' }, butterfly(wing(exercise))));
     }
     card.addEventListener('click', () => start(exercise));
     return card;
@@ -62,7 +76,7 @@ function showMenu() {
 }
 
 function layoutMenu() {
-  const { size, columns } = fitGrid(exercises.length, cards.clientWidth, cards.clientHeight, 300);
+  const { size, columns } = fitGrid(inGroup().length, cards.clientWidth, cards.clientHeight, 300);
   cards.style.setProperty('--size', `${size}px`);
   cards.style.gridTemplateColumns = `repeat(${columns}, ${size}px)`;
   cards.style.gridAutoRows = `${size}px`;
@@ -79,6 +93,19 @@ document.querySelector('#lengths').append(...LENGTHS.map((count) => {
   const picture = svg('svg', { viewBox: `0 0 ${count * 26 + 14} 40`, 'aria-hidden': 'true' },
     ...Array.from({ length: count }, (_, i) => svg('g', { transform: `translate(${20 + i * 26} 20) scale(.5) rotate(-50)` }, leaf())));
   label.append(input, picture, `${count * LEAF_SECONDS} s`);
+  return label;
+}));
+
+document.querySelector('#groups').append(...Object.entries(groups).map(([id, title]) => {
+  const label = document.createElement('label');
+  const input = Object.assign(document.createElement('input'), { type: 'radio', name: 'group', value: id, checked: id === group });
+  input.addEventListener('change', () => {
+    group = id;
+    playSound('tap');
+    try { localStorage.setItem(GROUP_KEY, id); } catch { /* úložiště je zakázané */ }
+    showMenu();
+  });
+  label.append(input, title);
   return label;
 }));
 
@@ -115,7 +142,7 @@ function start(exercise) {
   const parts = exercise.create();
   figure.behind.append(...parts.behind ?? []);
   figure.front.append(...parts.front ?? []);
-  exercises.forEach(({ id }, i) => { if (finished.has(id)) figure.slots[i].append(butterfly(WINGS[i])); });
+  for (const done of exercises) if (finished.has(done.id)) slot(figure, done).replaceChildren(butterfly(wing(done)));
   figure.element.id = 'figure';
   const meadow = createMeadow();
   const world = svg('g', {}, meadow.element, figure.element);
@@ -223,9 +250,8 @@ async function finish(s) {
   task.querySelector('span').textContent = 'Hurá! Housenka se mění v motýla!';
   say('Hurá! Housenka se mění v motýla!');
 
-  const index = exercises.indexOf(s.exercise);
   const from = await s.timer.cocoon();
-  await fly(from, s, index);
+  await fly(from, s);
   finished.add(s.exercise.id);
   await celebrate();
   if (s !== session) return;
@@ -233,9 +259,9 @@ async function finish(s) {
 }
 
 /** Motýl doletí z odpočtu na hlavu postavičky a zůstane tam. */
-async function fly([x, y], s, index) {
-  const slot = s.figure.slots[index];
-  const wings = butterfly(WINGS[index]);
+async function fly([x, y], s) {
+  const target = slot(s.figure, s.exercise);
+  const wings = butterfly(wing(s.exercise));
   const flyer = svg('g', {}, wings);
   root.append(flyer);
   const begin = s.timer.element.getCTM();
@@ -245,7 +271,7 @@ async function fly([x, y], s, index) {
     requestAnimationFrame(function step(now) {
       const p = Math.min(1, Math.max(0, now - started) / 2200);
       const eased = p * p * (3 - 2 * p);
-      const end = slot.getCTM();
+      const end = target.getCTM();
       const loop = Math.sin(p * Math.PI);
       const px = from[0] + (end.e - from[0]) * eased + Math.sin(p * 9) * 50 * loop;
       const py = from[1] + (end.f - from[1]) * eased + Math.cos(p * 11) * 26 * loop;
@@ -255,7 +281,7 @@ async function fly([x, y], s, index) {
     });
   });
   flyer.remove();
-  slot.replaceChildren(wings);
+  target.replaceChildren(wings);
 }
 
 function stop() {

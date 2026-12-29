@@ -43,6 +43,12 @@ body { background: linear-gradient(#cdeeff, #fff3dc); }
 .card > svg { flex: 1; min-height: 0; width: 100%; overflow: visible; }
 .card .reward { position: absolute; top: 4px; right: 4px; flex: none; width: 32%; height: 32%; }
 
+#groups { display: flex; justify-content: center; gap: 8px; }
+#groups label { display: grid; place-items: center; min-height: 48px; padding: 4px 16px; border: 5px solid transparent; border-radius: 20px; background: #fff; font-weight: 700; line-height: 1.1; text-align: center; cursor: pointer; }
+#groups label:has(:checked) { border-color: #ff9a4d; }
+#groups label:has(:focus-visible) { outline: 4px solid #3a3042; }
+#groups input { position: absolute; opacity: 0; pointer-events: none; }
+
 #lengths { display: flex; justify-content: center; gap: 10px; }
 #lengths label {
   display: flex;
@@ -107,9 +113,13 @@ body { background: linear-gradient(#cdeeff, #fff3dc); }
 }
 @media (max-height: 480px) {
   #menu { flex-direction: row; padding: 0 0 0 72px; }
-  #lengths { flex-direction: column; }
+  #groups, #lengths { flex-direction: column; justify-content: center; }
+  #groups label { max-width: 110px; padding: 4px 8px; }
+  #lengths { gap: 6px; }
+  #lengths label { min-height: 48px; padding: 2px 8px; }
 }
 @media (max-width: 480px) {
+  #groups label { flex: 1; padding: 4px; }
   #lengths { gap: 6px; }
   #lengths label { flex: 1 1 auto; padding: 5px 4px; }
   #lengths svg { height: 17px; }
