@@ -1,0 +1,56 @@
+// Zajíček: malovaná postavička z obrázků v zajicek/, význam hodnot je v malovana.js.
+import { createPainted } from './malovana.js';
+
+const PARTS = {
+  'ucho-l': [41, 11, 96, 118],
+  'ucho-p': [153, 10, 95, 117],
+  usmev: [108, 183, 77, 23],
+  vicka: [90, 131, 110, 41],
+  hlava: [41, 83, 220, 134],
+  smich: [747, 153, 69, 37],
+  paze: [671, 419, 45, 71],
+  predlokti: [670, 463, 41, 59],
+  ruka: [670, 504, 52, 71],
+  palec: [1084, 435, 55, 82],
+  pest: [1077, 538, 65, 57],
+  triko: [572, 189, 79, 98],
+  kratasy: [559, 376, 94, 44],
+  nohavice: [553, 401, 55, 57],
+  'nohavice-dal': [553, 401, 55, 57],
+  rukav: [64, 207, 45, 55],
+  stehno: [114, 647, 61, 47],
+  lytko: [210, 735, 42, 63],
+  chodidlo: [812, 928, 97, 68],
+  prsty: [894, 957, 47, 39],
+  koleno: [127, 637, 37, 37],
+  'stehno-dal': [114, 647, 61, 47],
+  'lytko-dal': [210, 735, 42, 63],
+  'chodidlo-dal': [812, 928, 97, 68],
+  'prsty-dal': [894, 957, 47, 39],
+  'koleno-dal': [127, 637, 37, 37],
+  ocas: [505, 603, 58, 59],
+};
+
+export const createZajicek = () => createPainted({
+  folder: 'zajicek', parts: PARTS, ink: '#5d3a22', ear: [46, -52],
+  segments: {
+    stehno: [[145, 632], [145, 690], .52], lytko: [[231, 738], [231, 794], .62], nohavice: [[583, 402], [579, 457], .74],
+    paze: [[697, 424], [686, 480], .66], predlokti: [[688, 470], [688, 518], .66], rukav: [[98, 212], [78, 258], .8],
+  },
+  disc: { x: 145, y: 655, knee: .74, elbow: .62, neck: '1 .7' },
+  hand: 'scale(.68) translate(-693 -538)',
+  thumb: 'scale(.62) translate(-1111 -486)',
+  fist: 'scale(.62) translate(-1110 -566)',
+  shirt: 'translate(0 -88) scale(.92) translate(-612 -189)',
+  shorts: 'translate(0 -14) scale(.78 .84) translate(-606 -378)',
+  tail: 'scale(.5) translate(-534 -632)',
+  head: {
+    x: 144.6, y: 151.7, scale: .72,
+    lids: [[108.7, 154, 14], [180.3, 153, 14]],
+    laugh: 'translate(-636 60.2) scale(1 .8)',
+    mouth: 'translate(0 -4) scale(.9)',
+    puff: ['#fdf1de', '#e3bd8c', '#c99a68'],
+    ears: [{ name: 'ucho-l', side: -1, base: [107, 113] }, { name: 'ucho-p', side: 1, base: [182, 113] }], earScale: .56,
+    slots: [[0, -44], [-30, -34], [30, -34], [-50, -56], [50, -56], [-46, 26], [46, 26], [0, -22]],
+  },
+});

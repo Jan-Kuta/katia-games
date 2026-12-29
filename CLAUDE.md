@@ -19,20 +19,25 @@ popisuje @README.md.
 ## Hra Cvičení (`src/games/cviceni/`)
 
 Cviky na ploché nohy předcvičuje Dredík, modrošedý pakůň s dredy. Má zůstat zjevně
-zvířátkem: srst, velký čumák, rohy.
+zvířátkem: srst, velký čumák, rohy. Místo něj jde vybrat malovaný Zajíček nebo Holčička,
+volba je společná pro Cvičení i Povely. Každý cvik i povel musí fungovat se všemi.
 
 | Soubor | Obsah |
 | --- | --- |
-| `src/shared/dredik.js` | Kostra postavičky. Póza určuje boky, ruce a chodidla, kolena a lokty se dopočítají. `GROUND` je výška země. |
+| `src/shared/kostra.js` | Společná kostra. Póza určuje boky, ruce a chodidla, kolena a lokty se dopočítají. `GROUND` je výška země. |
+| `src/shared/dredik.js` | Vzhled Dredíka a kreslená pusa `createMouth()` pro všechny postavičky. |
+| `src/shared/malovana.js` | Skládá malovanou postavičku z obrázků podle popisu dílů. |
+| `src/shared/zajicek.js`, `holcicka.js` | Popisy dílů. Obrázky ve složkách `zajicek/` a `holcicka/` jsou vyřezané z `IGNORE/KatiaGames/zajic*.png` (nejsou v gitu). |
+| `src/shared/postavicky.js` | Seznam postaviček, `createFigure()` vytvoří vybranou, `createPicker()` je přepínač. |
 | `exercises.js` | Seznam cviků: texty, pomůcky a `pose(t)`. Nový cvik se přidává sem. |
 | `timer.js` | Odpočet: housenka jí lístky (jeden = `LEAF_SECONDS`), pak se změní v motýla. |
 | `game.js` | Výběr cviku, průběh, pauza, lupa na chodidlo, odměna. |
 
 - Cvik: `id`, `title`, `text`, `color`, `preview` (čas pro obrázek na kartičce),
   `sided` (v půlce výměna nohy), `lens` (lupa) a `create()`.
-- Každý cvik má jednoho motýla: `WINGS` v `game.js` a `SLOTS` v `dredik.js` mají po osmi
-  položkách. Při více než osmi cvicích je potřeba obě pole rozšířit.
-- `icon.svg` je vygenerovaný z `createFigure()` v póze Čáp. Po změně vzhledu ho vytvořit znovu.
+- Každý cvik má jednoho motýla: `WINGS` v `game.js` a `SLOTS` u každé postavičky mají po osmi
+  položkách. Při více než osmi cvicích je potřeba všechna pole rozšířit.
+- `icon.svg` je vygenerovaný z `createDredik()` v póze Čáp. Po změně vzhledu ho vytvořit znovu.
 
 **Čeká se na podklady:** uživatelka má obrázek s popisem cviků, ale zatím ho neposlala.
 Současných osm cviků (špičky, paty, čáp, míček, píďalka, sbírání, tleskání, kroužky) je
@@ -40,11 +45,12 @@ dočasný výběr bez posouzení fyzioterapeutem. Po dodání je upravit podle o
 
 ## Hra Povely (`src/games/povely/`)
 
-Dredík řekne povel, dítě ho splní a rodič potvrdí „Povedlo se“. Seznam je v `commands.js`.
+Postavička řekne povel, dítě ho splní a rodič potvrdí „Povedlo se“. Seznam je v `commands.js`.
 
 - Povel: `text` (musí jít spojit přes „a potom“), `how` (vysvětlení), `group` (`pusa`/`telo`),
-  `camera` (`face`/`bust`/`body`), `pose(t)`, případně `beats` (zvuky), `show` a `alone`.
+  `camera` (`face`/`bust`/`body`), `pose(t, figure)`, případně `beats` (zvuky), `show` a `alone`.
 - Pusu a jazyk kreslí `createMouth()` v `dredik.js`, použije se jen u pózy s `face`.
+  Malované postavičky mají obyčejný úsměv a smích namalovaný. Uši má každá jinde, polohu udává `figure.ear`.
 - Výchozí je „Jen slovy“, dítě už je za napodobováním. Ukázka je volba na začátku.
 
 ## Hra Balónky (`src/games/balonky/`)

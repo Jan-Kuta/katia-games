@@ -1,8 +1,9 @@
-// Cvičení na nožky: dítě si vybere cvik, Dredík ho předcvičuje a housenka odpočítává čas.
+// Cvičení na nožky: dítě si vybere cvik, postavička ho předcvičuje a housenka odpočítává čas.
 import { celebrate, fitGrid, setupGame, svg } from '../../shared/game.js';
 import { playSound, say } from '../../shared/sound.js';
 import { dance, exercises } from './exercises.js';
-import { butterfly, createFigure, GROUND } from '../../shared/dredik.js';
+import { butterfly, GROUND } from '../../shared/kostra.js';
+import { createFigure, createPicker } from '../../shared/postavicky.js';
 import { createTimer, leaf, LEAF_SECONDS, TIMER_HEIGHT } from './timer.js';
 
 const LENGTHS = [2, 3, 4, 6]; // počet lístků
@@ -81,6 +82,9 @@ document.querySelector('#lengths').append(...LENGTHS.map((count) => {
   return label;
 }));
 
+// Výběr je v menu, takže se při cvičení schová s ním.
+menu.append(createPicker(showMenu));
+
 // ---- Cvičení ----
 
 const scrollSpacing = 130;
@@ -112,7 +116,7 @@ function start(exercise) {
   figure.behind.append(...parts.behind ?? []);
   figure.front.append(...parts.front ?? []);
   exercises.forEach(({ id }, i) => { if (finished.has(id)) figure.slots[i].append(butterfly(WINGS[i])); });
-  figure.element.id = 'dredik';
+  figure.element.id = 'figure';
   const meadow = createMeadow();
   const world = svg('g', {}, meadow.element, figure.element);
   const lens = exercise.lens && createLens();
@@ -141,7 +145,7 @@ function createLens() {
   let focus;
   const picture = svg('g', {},
     svg('rect', { x: -500, y: GROUND - 2, width: 1500, height: 100, fill: '#9bdc7a' }),
-    svg('use', { href: '#dredik' }));
+    svg('use', { href: '#figure' }));
   const element = svg('g', { transform: `translate(${LENS.x} ${LENS.y})` },
     svg('clipPath', { id: 'lens' }, svg('circle', { r })),
     svg('circle', { r, fill: '#e9f8ff' }),
@@ -228,7 +232,7 @@ async function finish(s) {
   stop();
 }
 
-/** Motýl doletí z odpočtu do Dredíkových dredů a zůstane v nich. */
+/** Motýl doletí z odpočtu na hlavu postavičky a zůstane tam. */
 async function fly([x, y], s, index) {
   const slot = s.figure.slots[index];
   const wings = butterfly(WINGS[index]);

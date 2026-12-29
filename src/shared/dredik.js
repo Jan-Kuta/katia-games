@@ -1,8 +1,7 @@
-// Dredík: dlouhonohý pakůň s dredy. Kostra se skládá za běhu, póza určuje jen
-// polohu boků, rukou a chodidel, kolena a lokty se dopočítají.
+// Dredík: dlouhonohý pakůň s dredy. Díly těla pohybuje kostra z kostra.js.
 import { svg } from './game.js';
+import { add, assemble, at, DEG, GROUND, joint, mix, rotate, round } from './kostra.js';
 
-export const GROUND = 400;
 const FUR = '#8fa9c9';
 const FAR = '#7690b3';
 const LIGHT = '#fbeede';
@@ -11,24 +10,6 @@ const SHORTS = '#ff9a4d';
 const FAR_SHORTS = '#e07f35';
 const INK = '#33294a';
 
-const DEG = Math.PI / 180;
-const round = (n) => Math.round(n * 10) / 10;
-const at = ([x, y]) => `${round(x)} ${round(y)}`;
-const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-const rotate = ([x, y], degrees) => {
-  const c = Math.cos(degrees * DEG);
-  const s = Math.sin(degrees * DEG);
-  return [x * c - y * s, x * s + y * c];
-};
-const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
-
-function joint(from, to, length, bend) {
-  const dx = to[0] - from[0];
-  const dy = to[1] - from[1];
-  const distance = Math.max(1, Math.hypot(dx, dy));
-  const height = Math.sqrt(Math.max(0, length ** 2 - (distance / 2) ** 2)) * bend;
-  return [from[0] + dx / 2 + (dy / distance) * height, from[1] + dy / 2 - (dx / distance) * height];
-}
 const limbPath = (a, b, c) => `M${at(a)}L${at(mix(b, a, .3))}Q${at(b)} ${at(mix(b, c, .3))}L${at(c)}`;
 
 // Prameny: [začátek, ohyb, konec, barva korálku]. Zrcadlí se na druhou stranu.
@@ -44,17 +25,6 @@ const FRONT_HAIR = [
   [[0, -48], [12, -42], [10, -23]],
 ];
 const SLOTS = [[0, -58], [-40, -44], [40, -44], [-58, -12], [58, -12], [-62, 24], [62, 24], [0, -32]];
-
-export function butterfly(color) {
-  const wing = (side) => svg('g', { transform: `scale(${side} 1)` },
-    svg('path', { d: 'M1 0C4-20 26-24 25-9 24 0 12 3 1 1z', fill: color }),
-    svg('path', { d: 'M1 1C14 1 20 8 16 14 11 20 3 12 1 3z', fill: color }),
-    svg('circle', { cx: 16, cy: -9, r: 4, fill: '#fff', opacity: .8 }));
-  return svg('g', { class: 'butterfly' },
-    svg('g', { class: 'wings' }, wing(1), wing(-1)),
-    svg('path', { d: 'M0-6Q-2-14-7-15M0-6Q2-14 7-15', fill: 'none', stroke: INK, 'stroke-width': 1.5, 'stroke-linecap': 'round' }),
-    svg('ellipse', { cy: 2, rx: 2.8, ry: 9, fill: INK }));
-}
 
 function createFoot(color) {
   const sole = svg('path', { fill: LIGHT });
@@ -160,11 +130,11 @@ let mouths = 0;
  *   puff    nafouknuté tváře;  suck = vtažené tváře;  bump [x, y] = boule od jazyka
  *   stick   dřívko mezi rty;  blow 0 až 1 = foukání
  */
-function createMouth() {
+export function createMouth({ skin = LIGHT, edge = '#e2c9ae', lump = '#fff6ea', shade = '#d3b394' } = {}) {
   const id = `pusa-${mouths++}`;
-  const cheeks = [-1, 1].map((side) => ({ side, element: svg('circle', { fill: LIGHT, stroke: '#e2c9ae', 'stroke-width': 1.500 }) }));
-  const hollows = svg('path', { d: 'M-29 22Q-15 34-27 47M29 22Q15 34 27 47', fill: 'none', stroke: '#d3b394', 'stroke-width': 5, 'stroke-linecap': 'round' });
-  const bump = svg('circle', { r: 9.500, fill: '#fff6ea', stroke: '#d3b394', 'stroke-width': 2.500 });
+  const cheeks = [-1, 1].map((side) => ({ side, element: svg('circle', { fill: skin, stroke: edge, 'stroke-width': 1.500 }) }));
+  const hollows = svg('path', { d: 'M-29 22Q-15 34-27 47M29 22Q15 34 27 47', fill: 'none', stroke: shade, 'stroke-width': 5, 'stroke-linecap': 'round' });
+  const bump = svg('circle', { r: 9.500, fill: lump, stroke: shade, 'stroke-width': 2.500 });
   const lips = svg('path', { fill: 'none', stroke: '#ea8f9f', 'stroke-width': 7, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
   const hole = svg('path', { fill: '#8a2843', stroke: INK, 'stroke-width': 1.600, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
   const clip = svg('path');
@@ -273,13 +243,7 @@ function createHead() {
   };
 }
 
-/** Postavička. behind a front jsou vrstvy na pomůcky za ní a před ní. */
-export function createFigure() {
-  const farArm = createArm(FAR);
-  const nearArm = createArm(FUR);
-  const farLeg = createLeg(FAR, FAR_SHORTS);
-  const nearLeg = createLeg(FUR, SHORTS);
-  const head = createHead();
+export function createDredik() {
   const tail = svg('path', { fill: 'none', stroke: FAR, 'stroke-width': 7, 'stroke-linecap': 'round' });
   const tuft = svg('ellipse', { rx: 8, ry: 13, fill: HAIR });
   const torso = svg('g', {},
@@ -287,56 +251,17 @@ export function createFigure() {
     svg('path', { d: 'M-24-62l7-8 5 6 7-9 7 9 7-8 7 9 8-5Q32-20 22 0 4 8-16 0-30-26-24-62z', fill: LIGHT }),
     svg('path', { d: 'M-39-10Q0 4 39-10L37 6Q20 25 0 25-20 25-37 6z', fill: SHORTS }),
     svg('path', { d: 'M-39-11Q0 3 39-11', fill: 'none', stroke: '#fff', 'stroke-width': 6, 'stroke-linecap': 'round' }));
-  const behind = svg('g');
-  const front = svg('g');
-  const element = svg('g', {}, farArm.element, behind, tail, tuft, farLeg.element, torso, nearLeg.element, front, head.element, nearArm.element);
-
-  let last;
-  let sway = 0;
-  let swaySpeed = 0;
-  let bounce = 0;
-  let bounceSpeed = 0;
-
-  /** Nastaví pózu, t je čas v sekundách. Vrátí konec prstů cvičící nohy. */
-  function update(pose, t) {
-    // V sedu na zemi jsou obě nohy před tělem.
-    // Když se obě ruce dotýkají obličeje nebo těla, musí být vidět i ta vzdálenější.
-    if (pose.handsFront && farArm.element !== element.lastChild) element.append(farArm.element);
-    if (!pose.handsFront && farArm.element !== element.firstChild) element.prepend(farArm.element);
-    if (pose.floor && farLeg.element.previousSibling !== torso) torso.after(farLeg.element);
-    if (!pose.floor && torso.previousSibling !== farLeg.element) torso.before(farLeg.element);
-    const { hip, lean = 0, tilt = 0, hands, work, rest, other = false, happy = false } = pose;
-    const up = (x, y) => add(hip, rotate([x, y], lean));
-    const neck = up(0, -132);
-
-    // Dredy se za hlavou zpožďují jako na pružince.
-    if (last && t > last.t) {
-      const dt = Math.min(.04, t - last.t);
-      const speedX = (neck[0] - last.neck[0]) / dt + (tilt - last.tilt) / dt;
-      const speedY = (neck[1] - last.neck[1]) / dt;
-      swaySpeed += (-speedX * .16 - sway * 60 - swaySpeed * 6) * dt;
-      bounceSpeed += (-speedY * .3 - bounce * 80 - bounceSpeed * 7) * dt;
-      sway = Math.max(-1, Math.min(1, sway + swaySpeed * dt));
-      bounce = Math.max(-1, Math.min(1, bounce + bounceSpeed * dt));
-    }
-    last = { t, neck, tilt };
-
-    torso.setAttribute('transform', `translate(${at(hip)}) rotate(${round(lean)})`);
-    head.element.setAttribute('transform', `translate(${at(neck)}) rotate(${round(lean + tilt)})`);
-    head.update(t, sway + Math.sin(t * 1.7) * .03, bounce, happy, pose.face);
-
-    const wag = Math.sin(t * 2.6) * 8;
-    const root = up(-32, 0);
-    const end = [root[0] - 34 + wag * .4, root[1] + 26 + wag];
-    tail.setAttribute('d', `M${at(root)}Q${at([root[0] - 28, root[1] - 8])} ${at(end)}`);
-    tuft.setAttribute('transform', `translate(${at(end)}) rotate(${round(20 + wag)})`);
-
-    nearArm.update(up(-27, -72), hands[0], pose.elbows?.[0] ?? 1, pose.gestures?.[0]);
-    farArm.update(up(27, -72), hands[1], pose.elbows?.[1] ?? -1, pose.gestures?.[1]);
-    const spread = pose.spread ?? 9;
-    const nearTip = nearLeg.update(up(-spread, 4), other ? rest : work);
-    const farTip = farLeg.update(up(spread, 4), other ? work : rest);
-    return other ? farTip : nearTip;
-  }
-  return { element, behind, front, slots: head.slots, update };
+  return assemble({
+    farArm: createArm(FAR), nearArm: createArm(FUR), farLeg: createLeg(FAR, FAR_SHORTS), nearLeg: createLeg(FUR, SHORTS),
+    head: createHead(), torso, ear: [64, 4],
+    tail: {
+      element: svg('g', {}, tail, tuft),
+      update(up, wag) {
+        const root = up(-32, 0);
+        const end = [root[0] - 34 + wag * .4, root[1] + 26 + wag];
+        tail.setAttribute('d', `M${at(root)}Q${at([root[0] - 28, root[1] - 8])} ${at(end)}`);
+        tuft.setAttribute('transform', `translate(${at(end)}) rotate(${round(20 + wag)})`);
+      },
+    },
+  });
 }

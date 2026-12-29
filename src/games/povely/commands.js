@@ -1,10 +1,10 @@
 // Povely. text se říká (musí jít spojit: „Zatleskej a potom dupni“), how je vysvětlení k ukázce.
 //   group   pusa = obličej zblízka, telo = celá postava nebo horní půlka
-//   pose(t) póza Dredíka v čase t, face(t) jen pusa (viz createMouth v src/shared/dredik.js)
+//   pose(t, figure) póza v čase t (figure.ear = kde má postavička ucho), face(t) jen pusa (viz createMouth v src/shared/dredik.js)
 //   beats   zvuk ukázky: [zvuk, perioda, časy v periodě]
 //   show    předvádí se vždycky, bez ukázky by povel nedával smysl
 //   alone   nehodí se do řady více povelů
-import { GROUND } from '../../shared/dredik.js';
+import { GROUND } from '../../shared/kostra.js';
 
 const TAU = Math.PI * 2;
 const osc = (t, period) => Math.sin((t / period) * TAU);
@@ -24,8 +24,11 @@ export const stand = (extra = {}) => ({
   elbows: OUT,
   hip: [190, 234], tilt: 0, hands: [[134, 256], [246, 256]], work: { x: 172 }, rest: { x: 200 }, face: {}, ...extra,
 });
+/** Ucho na dané straně, hlava ve stoji sedí na [190, 102]. */
+const ear = (side) => ({ ear: [x, y] }) => [190 + side * x, 102 + y];
 /** Levá ruka (na obrazovce) se dotkne místa, pravá visí. */
-const touch = (x, y) => (t) => {
+const touch = (place) => (t, figure) => {
+  const [x, y] = place(figure);
   const p = hold(t);
   return stand({ elbows: elbows(y < 150 ? UP : OUT, p), hands: [[134 + (x - 134) * p, 256 + (y - 256) * p - Math.sin(p * Math.PI) * 10], [246, 256]], face: { curve: 6 } });
 };
@@ -79,7 +82,7 @@ const mouthCommands = [
 function rhythm(id, gaps, how) {
   const times = gaps.reduce((all, gap) => [...all, all.at(-1) + gap], [.6]);
   const period = times.at(-1) + 1.6;
-  return body(id, 'Zatleskej jako Dredík', how, (t) => {
+  return body(id, 'Zatleskej jako já', how, (t) => {
     const p = t % period;
     const near = Math.min(...times.map((beat) => Math.abs(p - beat)));
     const apart = Math.min(1, near / .16) * 30;
@@ -89,19 +92,19 @@ function rhythm(id, gaps, how) {
 
 const bodyCommands = [
   body('oci', 'Zakryj si oči', 'Dej dlaně na oči.', both([166, 100], [214, 100], (p) => ({ face: { eyes: p > .8 ? 'closed' : 'open' } })), { camera: 'bust' }),
-  body('usi', 'Zakryj si uši', 'Dej dlaně na uši.', both([126, 106], [254, 106]), { camera: 'bust' }),
+  body('usi', 'Zakryj si uši', 'Dej dlaně na uši.', (t, figure) => both(ear(-1)(figure), ear(1)(figure))(t), { camera: 'bust' }),
   body('palec', 'Ukaž palec nahoru', 'Zavři ruku a zvedni palec.', (t) => stand({ elbows: [1, 1], hands: [[112, 178 - hold(t) * 12], [246, 256]], gestures: ['thumb'], face: { curve: 8, w: 18 } }), { camera: 'bust' }),
   body('pest', 'Udělej pěst', 'Schovej všechny prsty do dlaně.', (t) => stand({ elbows: [1, 1], hands: [[112, 170], [246, 256]], gestures: [hold(t) > .4 ? 'fist' : undefined] }), { camera: 'bust' }),
   rhythm('rytmus-1', [.6, .6], 'Tlesk, tlesk, tlesk.'),
   rhythm('rytmus-2', [.3, .8, .3], 'Dvakrát rychle, pauza, dvakrát rychle.'),
   rhythm('rytmus-3', [.8, .3, .3], 'Jednou pomalu a třikrát rychle.'),
   rhythm('rytmus-4', [.3, .3, .8], 'Třikrát rychle a jednou pomalu.'),
-  body('tvar', 'Dotkni se tváře', 'Polož ruku na tvář.', touch(152, 134), { camera: 'bust' }),
-  body('krk', 'Dotkni se krku', 'Polož ruku na krk.', touch(186, 168), { camera: 'bust' }),
-  body('brada', 'Dotkni se brady', 'Polož ruku na bradu.', touch(186, 154), { camera: 'bust' }),
-  body('rameno', 'Dotkni se ramene', 'Polož ruku na rameno.', touch(216, 170), { camera: 'bust' }),
-  body('ucho', 'Dotkni se ucha', 'Chyť se za ucho.', touch(126, 106), { camera: 'bust' }),
-  body('nos', 'Dotkni se nosu', 'Dej prst na nos.', touch(182, 124), { camera: 'bust' }),
+  body('tvar', 'Dotkni se tváře', 'Polož ruku na tvář.', touch(() => [152, 134]), { camera: 'bust' }),
+  body('krk', 'Dotkni se krku', 'Polož ruku na krk.', touch(() => [186, 168]), { camera: 'bust' }),
+  body('brada', 'Dotkni se brady', 'Polož ruku na bradu.', touch(() => [186, 154]), { camera: 'bust' }),
+  body('rameno', 'Dotkni se ramene', 'Polož ruku na rameno.', touch(() => [216, 170]), { camera: 'bust' }),
+  body('ucho', 'Dotkni se ucha', 'Chyť se za ucho.', touch(ear(-1)), { camera: 'bust' }),
+  body('nos', 'Dotkni se nosu', 'Dej prst na nos.', touch(() => [182, 124]), { camera: 'bust' }),
   body('ruce', 'Zvedni ruce nahoru', 'Obě ruce vysoko nad hlavu.', both([112, 48], [268, 48], () => ({ handsFront: false, face: { curve: 8, w: 18 } }))),
   body('bricho', 'Pohlaď si bříško', 'Kroužky rukou po bříšku.', (t) => stand({ hands: [[188 + osc(t, 1.4) * 14, 204 + Math.cos((t / 1.4) * TAU) * 12], [246, 256]] })),
   body('boky', 'Dej ruce v bok', 'Obě ruce na boky.', both([150, 226], [230, 226])),

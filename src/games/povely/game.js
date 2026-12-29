@@ -1,7 +1,8 @@
-// Povely s Dredíkem: Dredík řekne, co má dítě udělat, a rodič potvrdí, že se to povedlo.
+// Povely: postavička (Dredík, Zajíček nebo Holčička) řekne, co má dítě udělat, a rodič potvrdí, že se to povedlo.
 import { celebrate, setupGame, shuffle, svg, throwStars } from '../../shared/game.js';
 import { playSound, say } from '../../shared/sound.js';
-import { butterfly, createFigure, GROUND } from '../../shared/dredik.js';
+import { butterfly, GROUND } from '../../shared/kostra.js';
+import { createFigure, createPicker } from '../../shared/postavicky.js';
 import { cheer, commands, stand } from './commands.js';
 
 const ROUND = 5; // po tolika povelech je velká oslava
@@ -25,7 +26,7 @@ const $ = (id) => document.querySelector(`#${id}`);
 const [task, back, buttons, startScreen] = ['task', 'back', 'buttons', 'start'].map($);
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const figure = createFigure();
+let figure = createFigure();
 const world = svg('g', {},
   svg('ellipse', { cx: -60, cy: GROUND + 40, rx: 420, ry: 120, fill: '#c4ebaa' }),
   svg('ellipse', { cx: 520, cy: GROUND + 40, rx: 420, ry: 150, fill: '#b6e49b' }),
@@ -49,7 +50,7 @@ let happy = false;
 let clock = 0;
 let done = 0;
 let butterflies = 0;
-let area = { x: 0, y: 0, width: 1, height: 1 }; // volné místo pro Dredíka
+let area = { x: 0, y: 0, width: 1, height: 1 }; // volné místo pro postavičku
 let camera = { ...CAMERAS.body };
 
 // ---- Povely ----
@@ -105,7 +106,7 @@ async function success() {
   await wait(1900);
   if (now !== turn) return;
   if (done === ROUND) {
-    // Za každé kolo si Dredíkovi sedne do dredů motýl.
+    // Za každé kolo sedne postavičce na hlavu motýl.
     const slot = figure.slots[butterflies % figure.slots.length];
     slot.replaceChildren(butterfly(WINGS[butterflies % WINGS.length]));
     butterflies++;
@@ -151,7 +152,7 @@ function draw(dt) {
       let t = demo.time % total;
       const index = demo.list.findIndex((c) => (t < length(c) ? true : (t -= length(c), false)));
       const command = demo.list[Math.max(0, index)];
-      pose = command.pose(t);
+      pose = command.pose(t, figure);
       view = command.camera;
       if (command.beats && before !== demo.time) {
         const [sound, period, times] = command.beats;
@@ -189,6 +190,14 @@ $('options').append(...OPTIONS.map(({ key, title, choices }) => {
   }));
   group.append(heading, row);
   return group;
+}));
+
+startScreen.append(createPicker(() => {
+  const next = createFigure();
+  figure.element.replaceWith(next.element);
+  figure = next;
+  butterflies = 0;
+  figure.element.setAttribute('visibility', 'hidden');
 }));
 
 function setPlaying(on) {
