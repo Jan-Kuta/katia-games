@@ -43,7 +43,8 @@ export function createDeck(items) {
 }
 
 /**
- * options  [{ key, title, choices: [[hodnota, text], …] }], první volba je výchozí
+ * options  [{ key, title, choices: [[hodnota, text], …], when }], první volba je výchozí,
+ *          when(settings) říká, kdy má volba smysl
  * buttons  [{ id, icon, text, main, click }]
  * begin(settings)  začátek hry;  play(live)  nový úkol, live() je false, jakmile už neplatí
  */
@@ -66,7 +67,8 @@ export function createRounds({ id, options, buttons, round = 5, begin, play }) {
   const start = html('div', { id: 'start' });
   const playButton = html('button', { id: 'play', type: 'button' }, icon('play'));
   playButton.setAttribute('aria-label', 'Hrát');
-  start.append(playButton, html('div', { id: 'options' }, ...options.map((option) => {
+  const showOptions = () => options.forEach(({ when }, i) => { rows[i].hidden = Boolean(when) && !when(settings); });
+  const rows = options.map((option) => {
     let saved;
     try { saved = localStorage.getItem(key(option.key)); } catch { /* úložiště je zakázané */ }
     settings[option.key] = option.choices.some(([value]) => value === saved) ? saved : option.choices[0][0];
@@ -74,6 +76,7 @@ export function createRounds({ id, options, buttons, round = 5, begin, play }) {
       const input = html('input', { type: 'radio', name: option.key, value, checked: settings[option.key] === value });
       input.addEventListener('change', () => {
         settings[option.key] = value;
+        showOptions();
         try { localStorage.setItem(key(option.key), value); } catch { /* úložiště je zakázané */ }
       });
       return html('label', {}, input, text);
@@ -81,7 +84,9 @@ export function createRounds({ id, options, buttons, round = 5, begin, play }) {
     row.setAttribute('role', 'radiogroup');
     row.setAttribute('aria-label', option.title);
     return html('div', {}, html('p', { textContent: option.title }), row);
-  })));
+  });
+  start.append(playButton, html('div', { id: 'options' }, ...rows));
+  showOptions();
   document.body.append(board, dots, back, bar, start);
 
   function showDots() {

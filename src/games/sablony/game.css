@@ -26,15 +26,16 @@ body { background: linear-gradient(#dcebff, #fff6dc); }
 .brushes button[aria-pressed=true] { border-color: #3a3042; scale: 1.12; }
 
 .wide .sheet { width: min(100%, 1100px); height: auto; padding: 14px; }
-.wide .sheet > svg { width: min(100%, (100vh - 240px) * var(--ratio)); height: auto; }
-.row { --slot: min((100vw - 60px) / var(--count) - 8px, 130px); display: grid; grid-template-columns: repeat(var(--count), var(--slot)); gap: 8px; }
+.wide.lines .sheet { width: auto; }
+.wide .sheet > svg { width: min(100vw - 52px, (100vh - 240px) * var(--ratio)); height: auto; }
+.row { --slot: min((min(100vw, 1100px) - 60px) / var(--count) - 8px, 130px); display: grid; grid-template-columns: repeat(var(--count), var(--slot)); gap: 8px; }
 .row.arcs { --slot: min((100vw - 60px) / 4 - 8px, (100vh - 340px) / 2 - 8px, 170px); }
 .slot { aspect-ratio: 1; border: 4px solid #cfdcf2; border-radius: 18px; }
 .slot svg { display: block; width: 100%; height: 100%; }
 .slot.next { border: 4px dashed #ffb52e; background: #fff8e4; }
 
 @media (orientation: portrait) {
-  .row.long { --count: 5 !important; }
+  .row { --count: var(--narrow) !important; }
   #board { --side: min(92vw, (100vh - 290px) / 2); flex-flow: column; }
   #board:has(.palette) { --side: min(92vw, (100vh - 400px) / 2); }
   .arrow { rotate: 90deg; }
@@ -52,7 +53,7 @@ body { background: linear-gradient(#dcebff, #fff6dc); }
   .palette button { width: min(56px, (100vh - 96px) / 5 - 8px); padding: 3px; border-radius: 16px; }
   .palette.brushes button { border-radius: 50%; }
   .wide .sheet { flex: 0 1 auto; }
-  .wide .sheet > svg { width: min(100%, (100vh - 130px) * var(--ratio)); }
+  .wide .sheet > svg { width: min(100vw - 240px, (100vh - 112px) * var(--ratio)); }
   .row { --slot: min((100vw - 310px) / var(--count) - 8px, 110px); }
   .row.arcs { --slot: min((100vw - 310px) / 4 - 8px, (100vh - 130px) / 2 - 8px); }
   #options { gap: 6px; }
