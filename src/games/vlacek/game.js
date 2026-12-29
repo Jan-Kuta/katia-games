@@ -7,7 +7,8 @@ import { chooseSet, createCard, deal, draggable, smooth, sprite, tween, wait } f
 import { createTrain, SEAT, TRAIN_HEIGHT, TRAIN_WIDTH, WAGONS } from './train.js';
 import { habitat } from './habitats.js';
 
-const SETS = [['les', 'farma'], ['savana', 'more'], ['rybnik', 'les'], ['farma', 'more'], ['ptaci', 'savana'], ['more', 'ptaci']];
+const SETS = [['les', 'farma'], ['savana', 'more'], ['rybnik', 'les'], ['farma', 'more'], ['ptaci', 'savana'], ['more', 'ptaci'],
+  ['broucci', 'more'], ['savana', 'broucci']];
 const CARDS = WAGONS * 2;
 const TOP = 80; // místo pro tlačítka
 const START = 1.8; // délka nástupiště v násobcích šířky obrazovky

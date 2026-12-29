@@ -3,6 +3,7 @@ import { svg } from '../../shared/game.js';
 
 const pine = (x, y, s, c = '#3f8f4a') => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-6 0h12v20H-6z" fill="#8a5a32"/><path d="M0-90L30-40H14L38-4H-38L-14-40H-30z" fill="${c}"/></g>`;
 const cloud = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M-50 25a25 25 0 0 1 0-50 36 36 0 0 1 66-12 30 30 0 0 1 36 12 25 25 0 0 1 0 50z" fill="#fff"/>`;
+const flower = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0v80" stroke="#4f8f3b" stroke-width="6"/><g fill="${c}"><circle cy="-17" r="13"/><circle cx="16" cy="-5" r="13"/><circle cx="10" cy="14" r="13"/><circle cx="-10" cy="14" r="13"/><circle cx="-16" cy="-5" r="13"/></g><circle r="10" fill="#ffd54a"/></g>`;
 
 const PICTURES = {
   les: `<path d="M0 0h400v300H0z" fill="#d5f2df"/>${[[30, .9], [95, 1.1], [300, 1.1], [370, .9]].map(([x, s]) => pine(x, 190, s, '#7dbb84')).join('')}
@@ -24,6 +25,9 @@ const PICTURES = {
   ptaci: `<path d="M0 0h400v300H0z" fill="#a9dfff"/>${cloud(90, 70, .8)}${cloud(310, 110, .7)}<path d="M0 268q200-20 400 0v32H0z" fill="#9bdc7a"/>
     <path d="M400 210Q260 180 100 200" fill="none" stroke="#8a5a32" stroke-width="16" stroke-linecap="round"/><g fill="#6cc551"><ellipse cx="110" cy="182" rx="22" ry="11" transform="rotate(-20 110 182)"/><ellipse cx="300" cy="168" rx="22" ry="11"/><ellipse cx="352" cy="226" rx="22" ry="11"/></g>
     <path d="M150 158h100q-6 40-50 40t-50-40z" fill="#b98252"/><path d="M156 170h88M164 183h72" stroke="#8a5a32" stroke-width="5"/><g fill="#fff"><ellipse cx="180" cy="150" rx="14" ry="18"/><ellipse cx="202" cy="146" rx="14" ry="18"/><ellipse cx="224" cy="150" rx="14" ry="18"/></g>`,
+  broucci: `<path d="M0 0h400v300H0z" fill="#c9efff"/>${cloud(90, 60, .6)}${cloud(320, 80, .5)}<path d="M0 170q200-30 400 0v130H0z" fill="#a5d977"/>
+    ${[[60, 190, 1.1, '#ff9ebd'], [120, 215, .8, '#fff'], [200, 175, 1.5, '#e8434f'], [280, 212, .9, '#b07be0'], [345, 188, 1.1, '#fff']].map((f) => flower(...f)).join('')}
+    <path d="M0 262q200-20 400 0v38H0z" fill="#6fb35c"/>`,
 };
 
 export function habitat(id, box, align = 'xMidYMid') {

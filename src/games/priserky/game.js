@@ -6,7 +6,8 @@ import { chooseSet, createCard, deal, draggable, sprite, tween, wait } from '../
 import { createMonster, MONSTER } from './monster.js';
 import { createPaintedMonster } from './malovane.js';
 
-const SETS = [['ovoce', 'zelenina'], ['zelenina', 'sladkosti'], ['jidlo', 'piti'], ['jidlo', 'hracky'], ['kuchyn', 'koupelna']];
+const SETS = [['ovoce', 'zelenina'], ['zelenina', 'sladkosti'], ['jidlo', 'piti'], ['jidlo', 'hracky'], ['kuchyn', 'koupelna'],
+  ['doprava', 'ovoce'], ['nadobi', 'umyvarna'], ['uklid', 'priroda']];
 const CARDS = 6;
 // Vzhled příšerek, první je výchozí.
 const STYLES = {

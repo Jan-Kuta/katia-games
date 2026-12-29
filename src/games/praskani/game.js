@@ -4,8 +4,9 @@ import { playSound, say } from '../../shared/sound.js';
 import { categories } from '../../shared/cards.js';
 import { chooseSet, createCard, sprite, tween, wait } from '../../shared/sorting.js';
 
-const SETS = [['ovoce', 'zelenina'], ['les', 'farma'], ['jidlo', 'hracky'], ['more', 'savana'], ['piti', 'sladkosti'], ['ptaci', 'savana']];
-const ANIMALS = new Set(['les', 'farma', 'more', 'savana', 'rybnik', 'ptaci']);
+const SETS = [['ovoce', 'zelenina'], ['les', 'farma'], ['jidlo', 'hracky'], ['more', 'savana'], ['piti', 'sladkosti'], ['ptaci', 'savana'],
+  ['doprava', 'broucci'], ['priroda', 'nabytek']];
+const ANIMALS = new Set(['les', 'farma', 'more', 'savana', 'rybnik', 'ptaci', 'broucci']);
 const MAX_GOAL = 6;
 const COLORS = ['#ff5d73', '#ff9f43', '#ffd54a', '#6cc551', '#4db6e8', '#b07be0'];
 

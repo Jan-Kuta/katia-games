@@ -26,6 +26,36 @@ export const categories = {
   }) },
   hracky: { title: 'Hračky', want: 'hračky', items: files('hracky', {
     autíčko: 'auto', bubínek: 'bubinek', kostky: 'kostky', míč: 'mic', panenka: 'panenka', trumpeta: 'trumpeta', plyšák: 'plysak',
+    vláček: 'vlacek', puzzle: 'puzzle', xylofon: 'xylofon', kroužky: 'krouzky', vkládačka: 'vkladacka', modelína: 'modelina',
+    pokladna: 'pokladna', kuchyňka: 'kuchynka', bábovičky: 'babovicky', 'domeček pro panenky': 'domecek', 'kačenka na provázku': 'kachnicka',
+  }) },
+
+  // Doprava se nesmí potkat s hračkami: autíčko a vláček by patřily do obojího.
+  doprava: { title: 'Doprava', want: 'auta, vlaky, lodě a letadla', items: files('doprava', {
+    auto: 'auto', letadlo: 'letadlo', vlak: 'vlak', autobus: 'autobus', tramvaj: 'tramvaj', traktor: 'traktor', bagr: 'bagr',
+    buldozer: 'buldozer', kamion: 'kamion', dodávka: 'dodavka', 'hasičské auto': 'hasici', 'policejní auto': 'policie',
+    sanitka: 'sanitka', 'popelářské auto': 'popelari', vrtulník: 'vrtulnik', balón: 'balon', loď: 'lod', plachetnice: 'plachetnice',
+    kolo: 'kolo', koloběžka: 'kolobezka',
+  }) },
+  priroda: { title: 'Příroda', want: 'věci z přírody', items: files('priroda', {
+    strom: 'strom', houba: 'houba', list: 'list', šiška: 'siska', kytka: 'kytka', pampeliška: 'pampeliska', smrk: 'jehlicnan',
+    keř: 'ker', tráva: 'trava', větev: 'vetev', pařez: 'parez', kameny: 'kameny', mech: 'mech', jeřabiny: 'bobule',
+  }) },
+  // Nádobí, umývárna, úklid a nábytek se nekombinují s kuchyní, koupelnou ani dalšími pokoji z Domečku.
+  nadobi: { title: 'Nádobí', want: 'nádobí', items: files('nadobi', {
+    hrnec: 'hrnec', talíř: 'talir', hrnek: 'hrnek', lžíce: 'lzice', vidlička: 'vidlicka', nůž: 'nuz', miska: 'miska',
+    sklenice: 'sklenice', pánvička: 'panvicka', džbán: 'dzban', konvice: 'konvice',
+  }) },
+  umyvarna: { title: 'Umývárna', want: 'věci do umývárny', items: files('umyvarna', {
+    kartáček: 'kartacek', mýdlo: 'mydlo', hřeben: 'hreben', 'zubní pasta': 'pasta', šampon: 'sampon', ručník: 'rucnik',
+    'kartáč na vlasy': 'kartac', fén: 'fen', kapesníky: 'kapesniky', 'toaletní papír': 'toaletak',
+  }) },
+  uklid: { title: 'Úklid', want: 'věci na uklízení', items: files('uklid', {
+    vysavač: 'vysavac', koště: 'koste', mop: 'mop', 'smetáček a lopatka': 'smetacek', 'robotický vysavač': 'robot',
+  }) },
+  nabytek: { title: 'Nábytek', want: 'nábytek', items: files('nabytek', {
+    postel: 'postel', skříň: 'skrin', stoleček: 'stul', 'jídelní stůl': 'jidelni-stul', polička: 'policka', lampa: 'lampa',
+    zrcadlo: 'zrcadlo', věšák: 'vesak', skříňka: 'skrinka', botník: 'botnik',
   }) },
 
   kuchyn: { title: 'Kuchyň', want: 'věci do kuchyně', items: files('domov', {
@@ -62,6 +92,11 @@ export const categories = {
   }) },
   ptaci: { title: 'Ptáci', want: 'ptáčky', items: files('zvirata', {
     vrabec: 'vrabec', vrána: 'vrana', strakapoud: 'strakapoud', vlaštovka: 'vlastovka', papoušek: 'papousek', holub: 'holub',
+  }) },
+  // Vážka patří i k rybníku, proto se broučci s rybníkem nepotkávají.
+  broucci: { title: 'Broučci', want: 'broučky', items: files('zvirata', {
+    beruška: 'beruska', motýl: 'motyl', včela: 'vcela', mravenec: 'mravenec', kobylka: 'kobylka', moucha: 'moucha',
+    housenka: 'housenka', brouk: 'brouk', komár: 'komar', vážka: 'vazka',
   }) },
 };
 for (const [id, category] of Object.entries(categories)) {

@@ -83,9 +83,10 @@ a `src/shared/sorting.js`. Které kategorie se spolu hrají, určuje `SETS` v `g
   Díly v `malovane/` jsou vyřezané z `IGNORE/KatiaGames/prisery.png` (není v gitu).
 - Příšerky nesmí jíst zvířátka. Zvířátka patří jen do Vláčků a Práskání.
 - Vláčky jsou vždy dva, horní a dolní, každý s jednou kategorií. Více kategorií najednou tam nedávat.
+- Dopravu nekombinovat s hračkami a broučky s rybníkem, některé věci by patřily do obojího.
 - Rybník nekombinovat s mořem, farmou ani ptáky, protože ryba, kachna a čáp by patřily do obojího.
 - Chyba je legrace, ne prohra: věc se vrátí a dítě zkouší dál.
-- Zdrojová PDF s kartičkami jsou v `IGNORE/ucitelnice/` (není v gitu).
+- Zdrojová PDF s kartičkami (nejvíc jich je v „Výukové karty_mix“) jsou v `IGNORE/ucitelnice/` (není v gitu).
 
 ## Nápady na další hry
 
