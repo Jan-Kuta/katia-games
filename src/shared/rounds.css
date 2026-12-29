@@ -1,0 +1,100 @@
+/* Vzhled her postavených na rounds.js. */
+[hidden] { display: none !important; }
+.icon { display: block; }
+.icon svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.500; stroke-linecap: round; stroke-linejoin: round; }
+
+#dots {
+  position: fixed;
+  top: calc(max(12px, env(safe-area-inset-top)) + 21px);
+  left: 80px;
+  right: 80px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+#dots i { width: 18px; height: 18px; border: 2px solid #3a3042; border-radius: 50%; background: #fff; }
+#dots .full { background: #ffd54a; }
+#back { position: fixed; z-index: 10; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
+
+#board {
+  position: fixed;
+  inset: 82px 12px 104px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.picture { display: block; min-height: 0; max-width: 100%; padding: 8px; border-radius: 28px; background: #fff; object-fit: contain; box-shadow: 0 5px 0 rgb(0 0 0 / .12); }
+
+#buttons {
+  position: fixed;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 12px;
+}
+#buttons button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 84px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 5px 0 rgb(0 0 0 / .15);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+#buttons button:active { transform: translateY(3px); }
+#buttons button:disabled { opacity: .4; }
+#buttons .icon { width: 34px; height: 34px; }
+#buttons .main { min-width: 140px; background: #247a3c; color: #fff; }
+
+#start {
+  position: fixed;
+  z-index: 6;
+  inset: 76px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+}
+#play { flex: none; width: min(30vmin, 170px); aspect-ratio: 1; border: 0; border-radius: 50%; background: #6cc551; box-shadow: 0 8px 0 #4f9a39; cursor: pointer; }
+#play .icon { width: 70%; margin: auto; }
+#play svg { fill: #fff; stroke: #fff; stroke-width: 2; stroke-linejoin: round; }
+#options { display: grid; gap: 14px; }
+#options p { margin: 0 0 6px; font-weight: 700; text-align: center; }
+#options div div { display: flex; justify-content: center; gap: 8px; }
+#options label {
+  display: grid;
+  place-items: center;
+  min-width: 56px;
+  min-height: 48px;
+  padding: 6px 14px;
+  border: 5px solid transparent;
+  border-radius: 20px;
+  background: #fff;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+}
+#options label:has(:checked) { border-color: #6cc551; }
+#options label:has(:focus-visible) { outline: 4px solid #3a3042; }
+#options input { position: absolute; opacity: 0; pointer-events: none; }
+
+@media (max-height: 480px) {
+  #start { inset: 12px 12px 12px 84px; flex-direction: row; gap: 36px; }
+  #board { inset: 76px 180px 10px 12px; }
+  #buttons { left: auto; right: 12px; flex-direction: column; }
+}

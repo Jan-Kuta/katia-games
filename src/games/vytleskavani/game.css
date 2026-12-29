@@ -1,0 +1,25 @@
+body { background: linear-gradient(#ffe3c2, #fff6df); }
+#word { display: flex; flex-direction: column; align-items: center; gap: 12px; min-height: 0; flex: 0 1 auto; }
+#word .picture { width: min(86vw, 380px); aspect-ratio: 1.28; flex: 0 1 auto; cursor: pointer; }
+#beads { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; min-height: 58px; }
+#beads span {
+  display: grid;
+  place-items: center;
+  min-width: 58px;
+  height: 58px;
+  padding: 0 14px;
+  border: 4px solid #d9a066;
+  border-radius: 29px;
+  background: #fff;
+  font-size: clamp(1.1rem, 5vw, 1.6rem);
+  font-weight: 700;
+}
+#beads .full { border-color: #c4353c; background: #ffc928; }
+#drum { flex: none; width: min(74vw, 340px, 46vh); padding: 0; border: 0; background: none; cursor: pointer; touch-action: none; }
+#drum svg { display: block; width: 100%; transform-origin: 50% 100%; }
+@media (max-height: 480px) {
+  #board { flex-direction: row; gap: 24px; }
+  #word { max-height: 100%; }
+  #word .picture { width: auto; height: 180px; }
+  #drum { width: min(38vw, 300px); }
+}

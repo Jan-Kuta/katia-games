@@ -33,6 +33,8 @@ Pomůcky v `src/shared/`:
 - `sound.js`: `playSound('tap' | 'pop' | 'oops' | 'good' | 'cheer' | 'win')`, `say('text')` (český hlas zařízení)
 - `pictures.js`: hotové SVG obrázky s českými názvy
 - `cards.js`: kartičky rozdělené do kategorií (ovoce, les, kuchyň…), obrázky jsou v `src/shared/obrazky/`
+- `words.js`: slova rozdělená na slabiky s obrázky
+- `rounds.js` a `rounds.css`: základ her, kde rodič potvrzuje „Povedlo se“ (nastavení, tlačítka, postup, oslava)
 - `sorting.js` a `sorting.css`: základ třídicích her, tedy výběr kategorií, rozdání kartiček a tažení
 
 Zásady pro hry: ovládání dotykem bez čtení, velké cíle, žádné prohry ani časový tlak.

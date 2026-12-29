@@ -53,6 +53,18 @@ Procvičuje barvy: dítě praská jen hledanou barvu, jiná se zavrtí a řekne,
 v `LEVELS`, `volne` je původní praskání všeho. Barvy v `COLORS` musí zůstat čisté a dobře
 rozeznatelné, `similar` hlídá, aby se v první úrovni nepotkaly podobné.
 
+## Hry na řeč: Bubnování, Dokonči, Kdo jsem?
+
+Složky `vytleskavani`, `dokonci`, `hadej`. Sdílejí `src/shared/rounds.js` (nastavení, tlačítka,
+postup, oslava) a `src/shared/words.js` (slova se slabikami, spojovník dělí slabiky).
+
+- Řeč dítěte aplikace nerozpoznává, splnění potvrzuje rodič.
+- Asynchronní kroky musí po každém `await` ověřit `live()`, jinak poběží i po přeskočení úkolu.
+- Dokonči: věty a obrázky sloves jsou v `sentences.js`. „Celá věta“ bere jen věty o třech slovech
+  a hraje každou třikrát, pokaždé tablet řekne o slovo méně. Trénují se tříslovné věty.
+- Kdo jsem?: hádanky v `riddles.js`, nápovědy od obecné po prozrazující. `similar` jsou zvířátka,
+  která by na hádanku seděla také, a proto se k ní nenabídnou.
+
 ## Třídicí hry
 
 Příšerky, Vláčky, Domeček a Práskání sdílejí `src/shared/cards.js` (kategorie a kartičky)

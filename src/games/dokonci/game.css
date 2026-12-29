@@ -1,0 +1,29 @@
+body { background: linear-gradient(#d9f0ff, #fdf3e0); }
+#options div div { flex-wrap: wrap; max-width: 420px; }
+#options label { min-width: 170px; }
+#pictures { display: flex; justify-content: center; gap: 12px; flex: 0 1 auto; min-height: 0; max-width: 100%; }
+#pictures > img { height: min(100%, 420px); width: auto; max-width: min(92vw, 520px); aspect-ratio: auto; }
+#pictures button { flex: 0 1 300px; min-width: 0; padding: 0; border: 0; border-radius: 28px; background: none; cursor: pointer; transition: opacity .3s; }
+#pictures button img { width: 100%; aspect-ratio: 1.28; }
+#pictures .faded { opacity: .3; }
+
+#bubble { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 100%; padding: 6px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+#bubble span {
+  display: grid;
+  place-items: center;
+  min-width: 62px;
+  min-height: 58px;
+  padding: 4px 16px;
+  border: 4px solid #4d9fd0;
+  border-radius: 30px;
+  background: #fff;
+  font-size: clamp(1.2rem, 5.500vw, 1.9rem);
+  font-weight: 700;
+}
+#bubble .missing { border-style: dashed; border-color: #e8772e; background: #fff1d6; color: #b3500f; animation: wait 1s ease-in-out infinite alternate; }
+@keyframes wait { to { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { #bubble .missing { animation: none; } }
+@media (orientation: portrait) {
+  #pictures.many { flex-wrap: wrap; }
+  #pictures.many button { flex: 0 0 min(44vw, 27vh); }
+}
