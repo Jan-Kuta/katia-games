@@ -1,12 +1,15 @@
 import { setupInstall } from './install.js';
+import { FAVORITES, groups } from './skupiny.js';
 import { isSoundOn, playSound, setSoundOn } from './shared/sound.js';
 
 const list = document.querySelector('#games');
 const mute = document.querySelector('#mute');
 const tiles = new Map();
+const sections = new Map();
+let games = [];
 const ready = new Map();
 const FAVORITES_KEY = 'katia-games:oblibene';
-const favorites = loadFavorites(); // id her s hvězdičkou, řadí se na začátek
+const favorites = loadFavorites(); // id her s hvězdičkou, mají vlastní skupinu
 
 function loadFavorites() {
   try {
@@ -17,11 +20,28 @@ function loadFavorites() {
   }
 }
 
-/** Oblíbené hry první, uvnitř obou skupin zůstává původní pořadí. */
+/** Panel skupiny s nadpisem. Prázdný se nezobrazuje. */
+function createSection({ title, color, icon }) {
+  const element = document.createElement('section');
+  element.style.setProperty('--group', color);
+  const heading = document.createElement('h2');
+  heading.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>`;
+  heading.append(title);
+  const row = document.createElement('div');
+  row.className = 'row';
+  element.append(heading, row);
+  list.append(element);
+  return { element, row };
+}
+
+/** Hry s hvězdičkou patří do Oblíbených, ostatní do své skupiny. Pořadí je všude původní. */
 function sortGames() {
-  const cells = [...tiles].map(([id, tile]) => ({ id, cell: tile.parentElement }));
-  const sorted = [...cells.filter(({ id }) => favorites.has(id)), ...cells.filter(({ id }) => !favorites.has(id))];
-  list.prepend(...sorted.map(({ cell }) => cell));
+  for (const [group, { element, row }] of sections) {
+    const cells = games.filter(({ id, group: own }) => group === (favorites.has(id) ? FAVORITES : own))
+      .map(({ id }) => tiles.get(id).parentElement);
+    row.append(...cells);
+    element.hidden = !cells.length;
+  }
 }
 
 function createStar(id, title) {
@@ -37,7 +57,7 @@ function createStar(id, title) {
     star.setAttribute('aria-pressed', String(favorites.has(id)));
     playSound('pop');
     // Dlaždice na nové místo plynule přejedou, aby bylo vidět, kam se hra přesunula.
-    const cells = [...list.children];
+    const cells = [...list.querySelectorAll('.cell')];
     const before = cells.map((cell) => cell.getBoundingClientRect());
     sortGames();
     star.focus({ preventScroll: true });
@@ -69,7 +89,7 @@ function showStatus() {
 }
 
 async function showGames() {
-  const games = await (await fetch('catalog.json')).json();
+  games = await (await fetch('catalog.json')).json();
   for (const { id, title, color } of games) {
     const tile = document.createElement('a');
     tile.className = 'tile';
@@ -82,16 +102,21 @@ async function showGames() {
     const cell = document.createElement('div');
     cell.className = 'cell';
     cell.append(tile, createStar(id, title));
-    list.append(cell);
     tiles.set(id, tile);
   }
+  for (const [id, group] of Object.entries(groups)) sections.set(id, createSection(group));
   sortGames();
-  // Poslední pole není hra, ale úkolníček nápadů pro rodiče.
-  const ideas = document.createElement('a');
-  ideas.className = 'tile ideas';
-  ideas.href = 'napady.html';
-  ideas.append(Object.assign(document.createElement('img'), { src: 'napady.svg', alt: '' }), 'Nápady');
-  list.append(ideas);
+  // Poslední pole nejsou hry, ale stránky pro rodiče.
+  const parents = document.createElement('div');
+  parents.className = 'parents';
+  parents.append(...[['odkazy', 'Další hry'], ['napady', 'Nápady']].map(([page, title]) => {
+    const tile = document.createElement('a');
+    tile.className = `tile ${page}`;
+    tile.href = `${page}.html`;
+    tile.append(Object.assign(document.createElement('img'), { src: `${page}.svg`, alt: '' }), title);
+    return tile;
+  }));
+  list.append(parents);
   showStatus();
 }
 

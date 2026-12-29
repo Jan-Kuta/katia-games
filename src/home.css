@@ -11,23 +11,39 @@ h1 { flex: 1; margin: 0; font-size: clamp(1.6rem, 6vw, 2.6rem); }
 #mute .off, #mute[aria-pressed="false"] .on { display: none; }
 #mute[aria-pressed="false"] .off { display: inline; }
 
+/* Šířka dlaždice --w: na telefonu tři vedle sebe, na tabletu na výšku pět, na šířku devět ve dvou skupinách. */
 #games {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(42vw, 220px), 1fr));
-  gap: 20px;
-  max-width: 1100px;
+  --w: calc((100vw - 60px) / 3);
+  --gap: 8px;
+  --pad: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
   margin: 0 auto;
-  padding: 12px 20px max(24px, env(safe-area-inset-bottom));
+  padding: 8px 12px max(24px, env(safe-area-inset-bottom));
 }
+@media (min-width: 600px) {
+  #games { --w: calc((100vw - 120px) / 5); --gap: 12px; --pad: 16px; padding-inline: 16px; }
+}
+@media (min-width: 900px) {
+  #games { --w: min(calc((100vw - 220px) / 9), 170px); }
+}
+section { padding: var(--pad); border-radius: calc(var(--w) * .2 + 6px); background: var(--group); }
+section[hidden] { display: none; }
+@media (max-width: 899px) { section { flex-grow: 1; } }
+h2 { display: flex; align-items: center; gap: 8px; margin: 0 4px 10px; font-size: clamp(1.15rem, 2.4vw, 1.5rem); line-height: 1.2; }
+h2 svg { width: 1.5em; height: 1.5em; stroke: #3a3042; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.row { display: flex; flex-wrap: wrap; gap: calc(var(--gap) + 4px) var(--gap); }
 /* Hvězdička je vedle odkazu, ne v něm, aby hru omylem neotevřela. */
-.cell { position: relative; display: grid; }
+.cell { position: relative; display: grid; width: var(--w); }
 .star {
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 52px;
-  height: 52px;
-  padding: 9px;
+  width: max(44px, var(--w) * .32);
+  aspect-ratio: 1;
+  padding: 8px;
   border: 0;
   border-radius: 50%;
   background: none;
@@ -41,20 +57,24 @@ h1 { flex: 1; margin: 0; font-size: clamp(1.6rem, 6vw, 2.6rem); }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 16px;
-  border-radius: 32px;
+  gap: 4px;
+  min-width: 0;
+  padding: calc(var(--w) * .08);
+  border-radius: calc(var(--w) * .2);
   background: var(--tile);
   color: inherit;
   text-decoration: none;
-  font-size: clamp(1.1rem, 4vw, 1.5rem);
+  font-size: calc(var(--w) * .145);
+  white-space: nowrap;
   font-weight: 700;
   box-shadow: 0 6px 0 rgb(0 0 0 / .15);
   transition: transform .12s;
 }
 .tile:active { transform: translateY(4px) scale(.98); }
 .tile img { width: 100%; aspect-ratio: 1; }
-.tile.ideas { background: rgb(255 255 255 / .45); box-shadow: inset 0 0 0 4px rgb(255 255 255 / .9); }
+/* Stránky pro rodiče nejsou hry, proto mají jen obrys. */
+.parents { align-self: flex-end; display: flex; gap: var(--gap); margin-bottom: var(--pad); }
+.parents .tile { width: var(--w); background: rgb(255 255 255 / .45); box-shadow: inset 0 0 0 4px rgb(255 255 255 / .9); }
 .tile.unavailable { filter: grayscale(1); opacity: .5; }
 /* Zelená tečka = hra je stažená a funguje offline. */
 .tile.ready::after {

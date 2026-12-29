@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Další hry – Katia Games</title>
+  <meta name="description" content="Hry jinde na internetu a hry bez mobilu podle věku.">
+  <meta name="theme-color" content="#bfe8ff">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="shared/base.css">
+  <link rel="stylesheet" href="info.css">
+  <link rel="stylesheet" href="odkazy.css">
+  <script type="module" src="odkazy.js"></script>
+</head>
+<body>
+  <header>
+    <a class="round-button" href="./" aria-label="Zpátky na hry">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M6 10v10h12V10"/></svg>
+    </a>
+    <h1>Další hry</h1>
+  </header>
+  <main>
+    <div id="ages" role="radiogroup" aria-label="Věk dítěte"></div>
+    <section id="offline"><h2>Hry bez mobilu</h2><div class="games"></div></section>
+    <section id="online"><h2>Hry na internetu</h2><p class="note">Otevřou se na cizích stránkách a potřebují připojení.</p><div class="games"></div></section>
+  </main>
+</body>
+</html>

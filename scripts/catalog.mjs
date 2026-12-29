@@ -1,5 +1,6 @@
 import { readdir, readFile, access } from 'node:fs/promises';
 import path from 'node:path';
+import { FAVORITES, groups } from '../src/skupiny.js';
 
 /** Načte a zkontroluje game.json všech her ve složce <root>/games. */
 export async function readCatalog(root) {
@@ -15,8 +16,11 @@ export async function readCatalog(root) {
     for (const key of ['title', 'color']) {
       if (typeof meta[key] !== 'string') throw new Error(`games/${id}/game.json: chybí "${key}"`);
     }
+    if (!Object.hasOwn(groups, meta.group) || meta.group === FAVORITES) {
+      throw new Error(`games/${id}/game.json: "group" musí být jedna ze skupin v src/skupiny.js`);
+    }
     for (const file of ['index.html', 'icon.svg']) await access(path.join(dir, id, file));
-    games.push({ id, title: meta.title, color: meta.color, order: meta.order ?? 100 });
+    games.push({ id, title: meta.title, color: meta.color, group: meta.group, order: meta.order ?? 100 });
   }
   return games.sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
 }

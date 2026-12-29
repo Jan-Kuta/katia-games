@@ -1,10 +1,13 @@
 // Úkolníček nápadů na nové hry. Základní seznam je tady, odškrtnutí a vlastní nápady
 // se ukládají jen v zařízení. id se nesmí měnit, jinak se ztratí odškrtnutí.
 const IDEAS = [
-  { id: 'porozumeni', text: 'Otázky na porozumění' },
-  { id: 'pribehy', text: 'Krátké příběhy' },
   { id: 'nepatri', text: 'Co sem nepatří?' },
-  { id: 'hlasky', text: 'P jako pes' },
+  { id: 'hlasky', text: 'P jako pes', example: 'sluchové rozlišování: která hláska je ve slově první' },
+  { id: 'posledni-hlaska', text: 'Co slyšíš na konci?', example: 'sluchové rozlišování: která hláska je ve slově poslední' },
+  { id: 'skladani-hlasek', text: 'Uhodni slovo po hláskách', example: 'tablet řekne p – e – s, dítě najde obrázek psa' },
+  { id: 'rozklad-hlasek', text: 'Rozlož slovo na hlásky', example: 'krátké slovo o jedné slabice, za každou hlásku jeden kamínek' },
+  { id: 'delka-slova', text: 'Jak dlouhé je slovo?', example: 'slova o jedné slabice: kolik v nich je hlásek, které je delší (pes – most)' },
+  { id: 'slabikovy-vlacek', text: 'Vláček se slabikami', example: 'k mašince M připoj vagónek O a vyprav vláček MO' },
   { id: 'lego', text: 'Textová návodka pro rodiče', example: 'hra s Lego postavičkami a domečkem' },
 ];
 const KEY = 'katia-games:napady';
