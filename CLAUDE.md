@@ -80,7 +80,7 @@ a `src/shared/sorting.js`. Které kategorie se spolu hrají, určuje `SETS` v `g
 
 ## Nápady na další hry
 
-Plánované hry jsou v seznamu `IDEAS` v `src/napady.js`. Když uživatelka nadiktuje další
+Plánované hry jsou v seznamu `IDEAS` v `src/napady.js`. Hotové se z něj mažou. Když uživatelka nadiktuje další
 nápady, patří tam. Vlastní nápady přidané přímo v aplikaci v repozitáři nejsou.
 
 ## Ověření změn

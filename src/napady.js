@@ -3,14 +3,9 @@
 const IDEAS = [
   { id: 'porozumeni', text: 'Otázky na porozumění' },
   { id: 'pribehy', text: 'Krátké příběhy' },
-  { id: 'dopln', text: 'Doplň, co chybí', example: 'Kluk si čistí… zuby' },
   { id: 'nepatri', text: 'Co sem nepatří?' },
-  { id: 'hadej', text: 'Hádej, co si myslím', example: 'například zvířátka' },
-  { id: 'vytleskavani', text: 'Vytleskávání slov' },
   { id: 'hlasky', text: 'P jako pes' },
-  { id: 'dokonci', text: 'Dokonči slovo', example: 'kro… kodýl' },
   { id: 'lego', text: 'Textová návodka pro rodiče', example: 'hra s Lego postavičkami a domečkem' },
-  { id: 'povely', text: 'Texty ke hře pro cvičení a jiné povely', example: 'zatleskej, dotkni se nosu' },
 ];
 const KEY = 'katia-games:napady';
 
