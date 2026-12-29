@@ -1,0 +1,33 @@
+body { background: linear-gradient(#d5f0e3, #fff3dc); }
+#options div div { flex-wrap: wrap; max-width: 640px; }
+
+#sentence { flex: none; max-width: 100%; padding: 8px 22px; border: 0; border-radius: 26px; background: #fff; color: inherit; font: inherit; font-size: clamp(1.1rem, 3.6vmin, 1.7rem); font-weight: 700; line-height: 1.2; cursor: pointer; }
+
+/* --size je šířka obrázku, vychází z volného místa na šířku i na výšku. */
+#pictures { flex: 0 1 auto; min-height: 0; display: grid; justify-content: center; gap: 12px; grid-template-columns: repeat(var(--columns), var(--size)); }
+#pictures.pick-2, #pictures.pick-4 { --columns: 2; --size: min(46vw, (100vh - 290px) / 2 * 1.35, 560px); }
+#pictures.pick-6 { --columns: 3; --size: min(31vw, (100vh - 290px) / 2, 400px); }
+.card { position: relative; overflow: hidden; border-radius: 22px; background: #fff; box-shadow: 0 5px 0 rgb(0 0 0 / .12); }
+.card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.card button { position: absolute; top: 0; bottom: 0; padding: 0; border: 0; border-radius: 22px; background: none; cursor: pointer; }
+.card button:focus-visible { outline-offset: -6px; }
+
+/* Správná odpověď: po trefě zelený rámeček, po dvou omylech jemné mrkání. */
+.solved button.chosen, .solved .card.chosen::after { box-shadow: inset 0 0 0 8px #35b06a; }
+.solved .card.chosen::after { content: ''; position: absolute; inset: 0; border-radius: 22px; }
+.solved .card:not(:has(.answer)) { opacity: .4; }
+.help .card:not(.answer) button.answer, .help .card.answer::after { animation: help 1s ease-in-out infinite alternate; }
+.help .card.answer::after { content: ''; position: absolute; inset: 0; border-radius: 22px; pointer-events: none; }
+@keyframes help { from { box-shadow: inset 0 0 0 0 #ffc928; } to { box-shadow: inset 0 0 0 9px #ffc928; } }
+
+@media (orientation: portrait) {
+  #pictures.pick-2 { --columns: 1; --size: min(92vw, (100vh - 300px) / 2 * 1.35); }
+  #pictures.pick-6 { --columns: 2; --size: min(45vw, (100vh - 320px) / 3); }
+}
+@media (max-height: 480px) {
+  #board { gap: 8px; }
+  #sentence { padding: 4px 16px; }
+  #pictures { gap: 8px; }
+  #pictures.pick-2, #pictures.pick-4 { --size: min(38vw, (100vh - 146px) / 2 * 1.35); }
+  #pictures.pick-6 { --size: min(24vw, (100vh - 146px) / 2); }
+}

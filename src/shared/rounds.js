@@ -15,6 +15,7 @@ export function html(name, properties = {}, ...children) {
 const ICONS = {
   play: '<path d="M8 5l11 7-11 7z"/>',
   back: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
+  prev: '<path d="M15 4l-8 8 8 8"/>',
   done: '<path d="M4 13l6 6L20 6"/>',
   skip: '<path d="M5 5l9 7-9 7zM19 5v14"/>',
   hint: '<path d="M9 18h6M10 21h4M8 14.500a6 6 0 1 1 8 0q-1 1-1 3.500H9q0-2.500-1-3.500z"/>',

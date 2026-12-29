@@ -1,0 +1,62 @@
+body { background: linear-gradient(#dcebff, #fff6dc); }
+
+#options div div { flex-wrap: wrap; max-width: 700px; }
+.kind { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 92px; }
+.kind svg { width: 52px; height: 52px; }
+
+/* --side je strana jednoho listu. Předloha a práce jsou vedle sebe, na výšku pod sebou. */
+#board { --side: min(100vh - 210px, (100vw - 120px) / 2, 520px); flex-flow: row wrap; align-content: center; }
+#board:has(.palette) { --side: min(100vh - 310px, (100vw - 120px) / 2, 520px); }
+.sheet { display: grid; place-items: center; border-radius: 28px; background: #fff; box-shadow: 0 5px 0 rgb(0 0 0 / .1); }
+.sheet > * { min-width: 0; min-height: 0; }
+.sheet { width: var(--side); height: var(--side); padding: 8px; }
+.sheet > svg { width: 100%; height: 100%; }
+.model { background: #fdf3d8; }
+.arrow svg { display: block; width: 44px; }
+.work { touch-action: none; cursor: crosshair; }
+
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7%; width: 92%; aspect-ratio: 1; }
+.grid > * { padding: 0; border: 4px solid #3a3042; border-radius: 50%; }
+.grid button { background: #fff; cursor: pointer; transition: background .15s; }
+
+.palette { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.palette button { width: min(18vw, 86px); aspect-ratio: 1; padding: 6px; border: 5px solid transparent; border-radius: 24px; background: #fff; box-shadow: 0 5px 0 rgb(0 0 0 / .13); cursor: pointer; }
+.palette button svg { display: block; width: 100%; height: 100%; }
+.brushes button { border-radius: 50%; border-color: #fff; background: var(--color); }
+.brushes button[aria-pressed=true] { border-color: #3a3042; scale: 1.12; }
+
+.wide .sheet { width: min(100%, 1100px); height: auto; padding: 14px; }
+.wide .sheet > svg { width: min(100%, (100vh - 240px) * var(--ratio)); height: auto; }
+.row { --slot: min((100vw - 60px) / var(--count) - 8px, 130px); display: grid; grid-template-columns: repeat(var(--count), var(--slot)); gap: 8px; }
+.row.arcs { --slot: min((100vw - 60px) / 4 - 8px, (100vh - 340px) / 2 - 8px, 170px); }
+.slot { aspect-ratio: 1; border: 4px solid #cfdcf2; border-radius: 18px; }
+.slot svg { display: block; width: 100%; height: 100%; }
+.slot.next { border: 4px dashed #ffb52e; background: #fff8e4; }
+
+@media (orientation: portrait) {
+  .row.long { --count: 5 !important; }
+  #board { --side: min(92vw, (100vh - 290px) / 2); flex-flow: column; }
+  #board:has(.palette) { --side: min(92vw, (100vh - 400px) / 2); }
+  .arrow { rotate: 90deg; }
+  .arrow svg { width: 32px; }
+  .palette { flex: none; }
+  .palette button { width: min(16vw, 72px); }
+  #options label { padding: 4px 8px; }
+  .kind { min-width: 80px; font-size: .85rem; }
+  .kind svg { width: 40px; height: 40px; }
+}
+@media (max-height: 480px) {
+  #board { --side: min(100vh - 96px, (100vw - 270px) / 2); }
+  #board:has(.palette) { --side: min(100vh - 96px, (100vw - 350px) / 2); flex-wrap: nowrap; }
+  .palette { flex: none; flex-direction: column; flex-wrap: nowrap; gap: 6px; }
+  .palette button { width: min(56px, (100vh - 96px) / 5 - 8px); padding: 3px; border-radius: 16px; }
+  .palette.brushes button { border-radius: 50%; }
+  .wide .sheet { flex: 0 1 auto; }
+  .wide .sheet > svg { width: min(100%, (100vh - 130px) * var(--ratio)); }
+  .row { --slot: min((100vw - 310px) / var(--count) - 8px, 110px); }
+  .row.arcs { --slot: min((100vw - 310px) / 4 - 8px, (100vh - 130px) / 2 - 8px); }
+  #options { gap: 6px; }
+  .kind { min-width: 74px; font-size: .8rem; }
+  .kind svg { width: 34px; height: 34px; }
+  #options label { min-height: 40px; padding: 2px 6px; }
+}

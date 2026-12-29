@@ -29,19 +29,18 @@ volba je společná pro Cvičení i Povely. Každý cvik i povel musí fungovat 
 | `src/shared/malovana.js` | Skládá malovanou postavičku z obrázků podle popisu dílů. |
 | `src/shared/zajicek.js`, `holcicka.js` | Popisy dílů. Obrázky ve složkách `zajicek/` a `holcicka/` jsou vyřezané z `IGNORE/KatiaGames/zajic*.png` (nejsou v gitu). |
 | `src/shared/postavicky.js` | Seznam postaviček, `createFigure()` vytvoří vybranou, `createPicker()` je přepínač. |
-| `exercises.js` | Seznam cviků: texty, pomůcky a `pose(t)`. Nový cvik se přidává sem. |
+| `exercises.js` | Skupiny a seznam cviků: texty, pomůcky a `pose(t)`. Nový cvik se přidává sem. |
 | `timer.js` | Odpočet: housenka jí lístky (jeden = `LEAF_SECONDS`), pak se změní v motýla. |
 | `game.js` | Výběr cviku, průběh, pauza, lupa na chodidlo, odměna. |
 
-- Cvik: `id`, `title`, `text`, `color`, `preview` (čas pro obrázek na kartičce),
+- Cvik: `id`, `group` (ze seznamu `groups`), `title`, `text`, `color`, `preview` (čas pro obrázek na kartičce), `frame` (jeho výřez),
   `sided` (v půlce výměna nohy), `lens` (lupa) a `create()`.
 - Každý cvik má jednoho motýla: `WINGS` v `game.js` a `SLOTS` u každé postavičky mají po osmi
-  položkách. Při více než osmi cvicích je potřeba všechna pole rozšířit.
-- `icon.svg` je vygenerovaný z `createDredik()` v póze Čáp. Po změně vzhledu ho vytvořit znovu.
-
-**Čeká se na podklady:** uživatelka má obrázek s popisem cviků, ale zatím ho neposlala.
-Současných osm cviků (špičky, paty, čáp, míček, píďalka, sbírání, tleskání, kroužky) je
-dočasný výběr bez posouzení fyzioterapeutem. Po dodání je upravit podle obrázku.
+  položkách, u dalších cviků se opakují dokola.
+- `icon.svg` je vygenerovaný z `createDredik()` ve stoji na jedné noze. Po změně vzhledu ho vytvořit znovu.
+- Cviky jsou podle podkladů uživatelky (`IGNORE/KatiaGames/ploche nohy` a `cviceni`, nejsou v gitu).
+  „Tři hlavní“ a „Další na nožky“ jsou na ploché nohy, „Další cvičení“ je na hraní s míčkem a kapesníkem.
+  Vlastní cviky bez jejího podkladu nepřidávat. Fotky cizích lidí z podkladů se nesmí použít, jen překreslit.
 
 ## Hra Povely (`src/games/povely/`)
 
@@ -71,6 +70,21 @@ postup, oslava) a `src/shared/words.js` (slova se slabikami, spojovník dělí s
 - Kdo jsem?: hádanky v `riddles.js`, nápovědy od obecné po prozrazující. `similar` jsou zvířátka,
   která by na hádanku seděla také, a proto se k ní nenabídnou.
 
+## Hry Otázky a Příběhy
+
+- Obrázky jsou vybarvené omalovánky od uživatelky, barvy se volily podle otázek. Děti na nich jsou si
+  schválně podobné (dvě modrá trika, jednou s kudrnatými a jednou s rovnými vlasy), aby dítě muselo
+  rozumět celé větě. Při změně obrázku projít všechny otázky v `otazky/questions.js`.
+- Otázka vyjmenuje všechny správné odpovědi. Po omylu tablet řekne, co je na klepnutém obrázku,
+  po druhém správnou odpověď označí a otázka se za chvíli vrátí.
+- Příběh v `pribehy/stories.js`: jedna krátká věta na obrázek a `talk`, náměty na povídání pro rodiče.
+
+## Hry Šablony a Kočička
+
+- Šablony: druhy úloh jsou v `KINDS` v `sablony/tasks.js`. Čára, která na předloze není, se vůbec nenakreslí.
+- Kočička (`kocka`): místa v `PLACES` v `kocka/game.js`, `layer` říká, jestli je kočka za krabicí, uvnitř, nebo před ní.
+  Kresba kočky a tří podob krabice je v `cat.js`.
+
 ## Třídicí hry
 
 Příšerky, Vláčky, Domeček a Práskání sdílejí `src/shared/cards.js` (kategorie a kartičky)
@@ -87,6 +101,17 @@ a `src/shared/sorting.js`. Které kategorie se spolu hrají, určuje `SETS` v `g
 - Rybník nekombinovat s mořem, farmou ani ptáky, protože ryba, kachna a čáp by patřily do obojího.
 - Chyba je legrace, ne prohra: věc se vrátí a dítě zkouší dál.
 - Zdrojová PDF s kartičkami (nejvíc jich je v „Výukové karty_mix“) jsou v `IGNORE/ucitelnice/` (není v gitu).
+
+## Rozcestník
+
+Hry jsou v panelech podle skupin ze `src/skupiny.js`, každá hra má svou v `game.json` (`group`, bez ní
+build spadne). Hra s hvězdičkou se přesune do Oblíbených, není na stránce dvakrát. Na tabletu
+na šířku se mají všechny skupiny vejít na jednu obrazovku, počítá s tím šířka dlaždice `--w`.
+
+## Další hry (`src/odkazy.html`)
+
+Tipy pro rodiče podle věku: hry bez mobilu s hračkami a odkazy na cizí weby. Seznam je v `src/odkazy.js`.
+Je to jediné místo s odkazy ven, hry samotné nikam neodkazují.
 
 ## Nápady na další hry
 

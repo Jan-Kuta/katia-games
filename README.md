@@ -20,7 +20,7 @@ Vytvoř složku `src/games/<id>/`, nejsnáz kopií existující hry. Musí obsah
 
 | Soubor | Účel |
 | --- | --- |
-| `game.json` | `title`, `color` (barva dlaždice) a nepovinné `order` |
+| `game.json` | `title`, `color` (barva dlaždice), `group` (skupina ze `src/skupiny.js`) a nepovinné `order` |
 | `icon.svg` | obrázek na dlaždici |
 | `index.html` | samotná hra |
 
@@ -40,10 +40,12 @@ Pomůcky v `src/shared/`:
 
 Zásady pro hry: ovládání dotykem bez čtení, velké cíle, žádné prohry ani časový tlak.
 
-## Oblíbené hry
+## Skupiny a oblíbené hry
 
-Hvězdička na dlaždici zařadí hru na začátek rozcestníku. Výběr se ukládá jen v zařízení,
-výchozí pořadí určuje `order` v `game.json`.
+Rozcestník dělí hry do skupin: Třídění a barvy, Paměť, Řeč a Pohyb. Názvy, barvy a pořadí skupin
+jsou v `src/skupiny.js`. Hvězdička na dlaždici přesune hru do skupiny Oblíbené úplně nahoře,
+prázdná skupina se nezobrazuje. Výběr se ukládá jen v zařízení,
+pořadí ve skupině určuje `order` v `game.json`.
 
 ## Offline režim
 
@@ -61,6 +63,11 @@ nabídka měsíc neobjeví. Vyzkoušet jde přes `npm run preview`.
 
 `src/info.html` se otevírá tlačítkem „i“ na rozcestníku. Adresy GitHubu a Buy Me
 a Coffee se vyplňují nahoře v `src/info.js`; prázdný odkaz se nezobrazí.
+
+## Další hry jinde
+
+Pole „Další hry“ na rozcestníku otevírá `src/odkazy.html`: hry bez mobilu a odkazy na cizí weby
+podle věku dítěte. Seznam je nahoře v `src/odkazy.js`.
 
 ## Nápady na hry
 

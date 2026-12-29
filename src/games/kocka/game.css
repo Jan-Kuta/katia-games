@@ -1,0 +1,40 @@
+body { background: linear-gradient(#fbe3c8, #fff8e6); }
+
+#main { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+#stage { width: min(94vw, (100vh - 400px) * 1.75); }
+#stage svg, #cards svg { display: block; width: 100%; height: auto; }
+#stage svg { overflow: visible; } /* skok smí vyletět nad obrázek */
+.rekni #stage { width: min(94vw, (100vh - 270px) * 1.75); }
+.box { transform-box: fill-box; transform-origin: 50% 100%; }
+
+#line { padding: 8px 24px; border: 0; border-radius: 28px; background: #fff; color: inherit; font: inherit; font-size: clamp(1.25rem, 4vmin, 2rem); font-weight: 700; line-height: 1.2; cursor: pointer; }
+#line b { color: #c2410c; }
+
+#cards { flex: none; display: grid; justify-content: center; gap: 10px; }
+#cards.pick-8 { grid-template-columns: repeat(8, min(11.5vw, 170px)); }
+#cards.pick-4 { grid-template-columns: repeat(4, min(22vw, 200px)); }
+#cards:empty { display: none; }
+#cards button { overflow: hidden; padding: 4px; border: 5px solid transparent; border-radius: 20px; background: #fff; box-shadow: 0 5px 0 rgb(0 0 0 / .12); cursor: pointer; transition: opacity .3s; }
+#cards .faded { opacity: .35; }
+#cards .right { border-color: #35b06a; }
+
+.cat .eyes { transform-box: fill-box; transform-origin: center; animation: blink 4.5s infinite; }
+.cat .tail { transform-box: fill-box; transform-origin: 0 80%; animation: wag 2.4s ease-in-out infinite alternate; }
+@keyframes blink { 0%, 95%, 100% { transform: none; } 97.500% { transform: scaleY(.1); } }
+@keyframes wag { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+@media (prefers-reduced-motion: reduce) { .cat .eyes, .cat .tail { animation: none; } }
+
+@media (orientation: portrait) {
+  #stage { width: min(94vw, (100vh - 520px) * 1.75); }
+  #cards.pick-8 { grid-template-columns: repeat(3, min(29vw, (100vh - 420px) * .5)); }
+  #cards.pick-4 { grid-template-columns: repeat(2, min(44vw, (100vh - 400px) * .8)); }
+}
+@media (max-height: 480px) {
+  #board { flex-direction: row; }
+  #stage { width: min(38vw, (100vh - 150px) * 1.75); }
+  .rekni #stage { width: min(70vw, (100vh - 150px) * 1.75); }
+  #cards.pick-8 { grid-template-columns: repeat(2, min(15vw, (100vh - 130px) / 4 * 1.6)); gap: 6px; }
+  #cards.pick-4 { grid-template-columns: repeat(2, min(18vw, 160px)); }
+  #cards button { padding: 1px; border-width: 4px; border-radius: 14px; }
+  #line { padding: 6px 14px; }
+}
