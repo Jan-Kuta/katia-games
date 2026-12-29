@@ -26,7 +26,7 @@ volba je společná pro Cvičení i Povely. Každý cvik i povel musí fungovat 
 | --- | --- |
 | `src/shared/kostra.js` | Společná kostra. Póza určuje boky, ruce a chodidla, kolena a lokty se dopočítají. `GROUND` je výška země. |
 | `src/shared/dredik.js` | Vzhled Dredíka a kreslená pusa `createMouth()` pro všechny postavičky. |
-| `src/shared/malovana.js` | Skládá malovanou postavičku z obrázků podle popisu dílů. |
+| `src/shared/malovana.js` | Skládá malovanou postavičku. Hlava, ruce a tričko jsou obrázky, končetiny a chodidla tvary vyplněné malovanou srstí (`kuze-*.webp`), aby byly klouby zakulacené v každé poloze. |
 | `src/shared/zajicek.js`, `holcicka.js` | Popisy dílů. Obrázky ve složkách `zajicek/` a `holcicka/` jsou vyřezané z `IGNORE/KatiaGames/zajic*.png` (nejsou v gitu). |
 | `src/shared/postavicky.js` | Seznam postaviček, `createFigure()` vytvoří vybranou, `createPicker()` je přepínač. |
 | `exercises.js` | Skupiny a seznam cviků: texty, pomůcky a `pose(t)`. Nový cvik se přidává sem. |
@@ -35,8 +35,12 @@ volba je společná pro Cvičení i Povely. Každý cvik i povel musí fungovat 
 
 - Cvik: `id`, `group` (ze seznamu `groups`), `title`, `text`, `color`, `preview` (čas pro obrázek na kartičce), `frame` (jeho výřez),
   `sided` (v půlce výměna nohy), `lens` (lupa) a `create()`.
-- Každý cvik má jednoho motýla: `WINGS` v `game.js` a `SLOTS` u každé postavičky mají po osmi
-  položkách, u dalších cviků se opakují dokola.
+- Póza: `side: 1` (doprava) nebo `-1` (doleva) otočí malovanou postavičku bokem i s hlavou, `nod` je pak náklon hlavy.
+  Dredík bok nemá a řídí se `tilt`. Ruka `'down'` volně visí. Kdo leží, má ruce natažené podél těla.
+- Chodidlo se umísťuje přes `x`/`y`, `ankle`, `heel` nebo `reach` (špička), viz `footFrame()`. Malované postavičky ho mají
+  menší než Dredík, proto pomůcky pod prsty umísťovat v `after({ grip })`, ne pevnými čísly.
+- Každý cvik má jednoho motýla, sedá si na kytku vedle postavičky (`createPlant()`), ne na hlavu. `WINGS` a místa na kytce
+  mají po osmi položkách, u dalších cviků se opakují dokola. V Povelech si motýli sedají na hlavu (`slots` u postavičky).
 - `icon.svg` je vygenerovaný z `createDredik()` ve stoji na jedné noze. Po změně vzhledu ho vytvořit znovu.
 - Cviky jsou podle podkladů uživatelky (`IGNORE/KatiaGames/ploche nohy` a `cviceni`, nejsou v gitu).
   „Tři hlavní“ a „Další na nožky“ jsou na ploché nohy, „Další cvičení“ je na hraní s míčkem a kapesníkem.
@@ -79,9 +83,14 @@ postup, oslava) a `src/shared/words.js` (slova se slabikami, spojovník dělí s
   po druhém správnou odpověď označí a otázka se za chvíli vrátí.
 - Příběh v `pribehy/stories.js`: jedna krátká věta na obrázek a `talk`, náměty na povídání pro rodiče.
 
-## Hry Šablony a Kočička
+## Hry Šablony, Nástup a Kočička
 
-- Šablony: druhy úloh jsou v `KINDS` v `sablony/tasks.js`. Čára, která na předloze není, se vůbec nenakreslí.
+- Šablony: druhy úloh jsou v `KINDS` v `sablony/tasks.js`. Čára, která na předloze není, se vůbec nenakreslí,
+  stejně tak se nevybarví špatné kolečko. `setting` určuje, která volba z úvodu řídí obtížnost (`when` v `rounds.js`
+  ostatní schová). Úlohy s `max` začínají nejlehčí variantou a samy přidávají po třech správných řešeních.
+- Nástup! (`nastup`): šablony pro nejmenší. Dítě naloží příšerky do vláčku podle předlohy, nebo pokračuje ve vzoru,
+  vláček odjede a praskají se balónky. Kresby jsou v `drawings.js`, příšerky se kromě barvy liší očima a hlavou.
+  `icon.svg` je z nich vygenerovaný.
 - Kočička (`kocka`): místa v `PLACES` v `kocka/game.js`, `layer` říká, jestli je kočka za krabicí, uvnitř, nebo před ní.
   Kresba kočky a tří podob krabice je v `cat.js`.
 

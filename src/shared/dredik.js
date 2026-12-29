@@ -1,6 +1,6 @@
 // Dredík: dlouhonohý pakůň s dredy. Díly těla pohybuje kostra z kostra.js.
 import { svg } from './game.js';
-import { add, assemble, at, DEG, GROUND, joint, mix, rotate, round } from './kostra.js';
+import { add, assemble, at, DEG, footFrame, joint, mix, rotate, round } from './kostra.js';
 
 const FUR = '#8fa9c9';
 const FAR = '#7690b3';
@@ -36,23 +36,19 @@ function createFoot(color) {
   const element = svg('g', {}, toes, sole, top);
 
   /**
-   * x = kotník nad zemí, y = výška podložky. angle > 0 zvedá patu, < 0 špičku.
+   * Umístění viz footFrame() v kostra.js. angle > 0 zvedá patu, < 0 špičku.
    * toe = úhel prstů, arch = vyklenutí klenby, turn a mirror = celé chodidlo jinak.
    */
-  function update({ x, y = GROUND, angle = 0, toe = angle > 0 ? -angle : 0, arch = 0, turn = 0, mirror = 1 }) {
+  function update(pose) {
+    const { angle = 0, toe = angle > 0 ? -angle : 0, arch = 0 } = pose;
     const squeeze = arch * .8;
-    const pivot = angle > 0 ? [34 - squeeze, 0] : [-14, 0];
-    const move = ([px, py]) => {
-      const [rx, ry] = rotate(add(rotate([px - pivot[0], py - pivot[1]], angle), pivot), turn);
-      return [x + rx * mirror, y + ry];
-    };
-    const origin = move([0, 0]);
-    element.setAttribute('transform', `translate(${at(origin)}) scale(${mirror} 1) rotate(${round(turn + angle)})`);
     const ball = 34 - squeeze;
+    const { move, transform } = footFrame(pose, { ball, joint: [0, -27] });
+    element.setAttribute('transform', transform);
     sole.setAttribute('d', `M-19-9Q-20 0-10 0Q${ball / 2 - 2} ${-4 - arch * 1.6} ${ball} 0Q${ball + 7}-4 ${ball + 4}-13L-6-22z`);
     top.setAttribute('d', `M-13-32Q-24-10-18-6Q${ball / 2} ${-9 - arch * 1.6} ${ball + 5}-7Q${ball + 5}-17 ${ball - 6} ${-19 - arch * .5}Q14 ${-24 - arch} 12-32z`);
     toes.setAttribute('transform', `translate(${round(ball)} 0) rotate(${round(toe)} 0 -6)`);
-    return { ankle: move([0, -27]), tip: move(add([ball, -6], rotate([14, 4], toe))) };
+    return { ankle: move([0, -27]), tip: move(add([ball, -6], rotate([14, 4], toe))), grip: move([ball + 6, 8]), middle: move([22, -9]) };
   }
   return { element, update };
 }
@@ -64,11 +60,12 @@ function createLeg(color, shortsColor) {
   return {
     element: svg('g', {}, limb, foot.element, shorts),
     update(hip, pose) {
-      const { ankle, tip } = foot.update(pose);
+      const spots = foot.update(pose);
+      const { ankle } = spots;
       const knee = pose.knee ?? joint(hip, ankle, 76, 1);
       limb.setAttribute('d', limbPath(hip, knee, ankle));
       shorts.setAttribute('d', `M${at(hip)}L${at(mix(hip, knee, .42))}`);
-      return tip;
+      return spots;
     },
   };
 }

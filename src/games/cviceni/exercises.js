@@ -2,6 +2,7 @@
 //   sided   = v půlce se vymění noha
 //   lens    = ukázat zvětšené chodidlo v lupě
 //   group   = skupina ze seznamu groups
+//   póza: side = otočení bokem (1 doprava, -1 doleva), nod = náklon hlavy zboku, tilt = zepředu, viz kostra.js
 //   preview = čas, ze kterého je obrázek na kartičce, frame = jeho výřez, když se nevejde do běžného
 import { svg } from '../../shared/game.js';
 import { GROUND } from '../../shared/kostra.js';
@@ -9,6 +10,7 @@ import { GROUND } from '../../shared/kostra.js';
 const smooth = (p) => { const c = Math.max(0, Math.min(1, p)); return c * c * (3 - 2 * c); };
 const swing = (t, period) => .5 - .5 * Math.cos((t / period) * 2 * Math.PI);
 const lerp = (a, b, p) => a + (b - a) * p;
+const round1 = (n) => Math.round(n * 10) / 10;
 
 /** Nahoru, výdrž, dolů, odpočinek. Vrací 0 až 1. */
 function hold(t, up, stay, down, rest) {
@@ -34,7 +36,7 @@ const stump = () => svg('g', {},
   svg('ellipse', { cx: 155, cy: 332, rx: 45, ry: 12, fill: '#e8bd8a' }),
   svg('ellipse', { cx: 155, cy: 332, rx: 24, ry: 6, fill: 'none', stroke: '#c9955f', 'stroke-width': 3 }));
 
-const SEAT = { hip: [155, 312], hands: [[112, 322], [206, 296]], elbows: [-1, 1] };
+const SEAT = { side: 1, hip: [155, 308], hands: [[126, 326], [196, 304]], elbows: [-1, -1] };
 const sit = (t, pose) => ({
   ...SEAT, lean: 3, tilt: 4 + Math.sin(t * 1.3) * 3, rest: { x: 190 }, ...pose,
 });
@@ -54,21 +56,73 @@ const towel = (r = 16) => svg('g', {},
 const tissue = () => svg('g', {},
   svg('path', { d: 'M-17-4Q-12-15-3-10 4-19 11-10 20-9 16 1 19 9 8 9 0 15-7 9-19 9-17-4z', fill: '#fff', stroke: '#a9b7d1', 'stroke-width': 2.500 }),
   svg('path', { d: 'M-8-3Q0 2 8-4M-4 6Q3 1 9 5', fill: 'none', stroke: '#a9b7d1', 'stroke-width': 2, 'stroke-linecap': 'round' }));
+/** Stolek k přidržení. */
+const table = () => svg('g', {},
+  svg('path', { d: `M262 236V${GROUND + 4}M330 236V${GROUND + 4}`, stroke: '#b2763a', 'stroke-width': 9, 'stroke-linecap': 'round' }),
+  svg('rect', { x: 246, y: 226, width: 100, height: 14, rx: 7, fill: '#e8b06c' }));
 const teddy = () => svg('g', {},
   svg('circle', { cx: -9, cy: -31, r: 6, fill: '#a9764a' }), svg('circle', { cx: 9, cy: -31, r: 6, fill: '#a9764a' }),
   svg('ellipse', { cy: -9, rx: 13, ry: 11, fill: '#c08a5a' }), svg('circle', { cy: -23, r: 12, fill: '#c08a5a' }),
   svg('ellipse', { cy: -19, rx: 6, ry: 5, fill: '#f0d9bd' }),
   svg('path', { d: 'M-4-25v1M4-25v1M0-21v1', stroke: '#33294a', 'stroke-width': 3, 'stroke-linecap': 'round' }));
 
+/**
+ * Obě chodidla zespodu, patami dolů. heart = prsty ohnuté k sobě a chodidla prohnutá do srdíčka,
+ * out = paty a klouby pod palci u sebe, prsty vytlačené ven. Čísla popisují pravou půlku, levá je zrcadlo.
+ */
+function createSoles() {
+  const [skin, line, pad] = ['#fbdcc6', '#cf9a7c', '#f3b79c'];
+  const FLAT = [1, 54, 20, 60, 30, 50, 29, 36, 28, 20, 44, 8, 48, -8, 50, -20, 38, -31, 24, -33, 10, -35, 1, -30, 1, -18, 1, -8, 9, 0, 9, 14, 9, 28, 1, 36, 1, 54];
+  const HEART = [1, 61, 12, 57, 26, 42, 36, 28, 46, 15, 55, 3, 53, -10, 50, -22, 38, -30, 28, -30, 16, -30, 1, -24, 1, -14, 1, -4, 3, 4, 3, 18, 3, 32, 1, 44, 1, 61];
+  // Prsty od palce k malíku: poloměr a [odkud x, y, kam x, y] rovně, v srdíčku a vytlačené ven.
+  const TOES = [
+    [9.5, [12, -28, 12, -45], [17, -20, 11, -31], [13, -26, 23, -42]],
+    [6.6, [26, -30, 28, -44], [27, -28, 25, -43], [27, -29, 39, -40]],
+    [6, [35, -26, 39, -38], [36, -26, 38, -41], [35, -25, 48, -33]],
+    [5.4, [42, -19, 48, -29], [44, -20, 49, -32], [42, -18, 55, -24]],
+    [5, [46, -10, 54, -18], [49, -10, 55, -19], [46, -9, 58, -12]],
+  ];
+  const feet = [-1, 1].map((side) => {
+    const sole = svg('path', { fill: skin, stroke: line, 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
+    const shade = svg('path', { fill: 'none', stroke: pad, 'stroke-width': 3, 'stroke-linecap': 'round', opacity: .8 });
+    const stroke = (color, width) => svg('path', { fill: 'none', stroke: color, 'stroke-width': width, 'stroke-linecap': 'round' });
+    const toes = TOES.map(([r]) => [stroke(line, 2 * r + 2.5), stroke(skin, 2 * r - 2.5)]);
+    // Obrys prstů je pod chodidlem, výplň nad ním.
+    const element = svg('g', { transform: `scale(${side} 1)` }, ...toes.map(([edge]) => edge), sole, ...toes.map(([, top]) => top), shade);
+    return { element, sole, shade, toes };
+  });
+  const glow = svg('path', { d: 'M0 76C-34 44-72 14-69-20-66-56-24-66 0-44 24-66 66-56 69-20 72 14 34 44 0 76z', fill: '#ff9db0', stroke: '#ff5d73', 'stroke-width': 4, 'stroke-linejoin': 'round' });
+  return {
+    element: svg('g', {}, glow, ...feet.map((f) => f.element)),
+    update(heart, out, t) {
+      glow.setAttribute('transform', `scale(${1 + Math.sin(t * 5) * .015})`);
+      glow.setAttribute('opacity', heart);
+      const n = FLAT.map((v, i) => round1(lerp(v, HEART[i], heart)));
+      const curves = [2, 8, 14, 20, 26, 32].map((i) => `C${n.slice(i, i + 6).join(' ')}`).join('');
+      for (const { sole, shade, toes } of feet) {
+        sole.setAttribute('d', `M${n[0]} ${n[1]}${curves}z`);
+        shade.setAttribute('d', `M12-14Q26-6 40-12M${lerp(9, 7, heart)} 46Q${lerp(16, 11, heart)} 50 ${lerp(22, 15, heart)} 45`);
+        TOES.forEach(([, flat, curled, spread], i) => {
+          const [x1, y1, x2, y2] = flat.map((v, k) => round1(v + heart * (curled[k] - v) + out * (spread[k] - v)));
+          for (const part of toes[i]) part.setAttribute('d', `M${x1} ${y1}L${x2} ${y2}`);
+        });
+      }
+    },
+  };
+}
+
 const LYING = -90;
-/** Leh na zádech: hlava vlevo, h = jak vysoko je zvednutá pánev. Ramena zůstávají na zemi. */
+/** Leh na zádech: hlava vlevo, ruce podél těla, h = jak vysoko je zvednutá pánev. Ramena zůstávají na zemi. */
 function lie(t, h, pose) {
   const angle = Math.asin(h / 132) * (180 / Math.PI);
-  return { hip: [92 + Math.cos(angle * Math.PI / 180) * 132, 376 - h], lean: LYING - angle, tilt: 84 + angle + Math.sin(t * 1.5) * 3, ...pose };
+  return {
+    side: 1, hip: [136 + Math.cos(angle * Math.PI / 180) * 132, 373 - h], lean: LYING + 5 - angle, tilt: 84 + angle + Math.sin(t * 1.5) * 3, nod: 5 + angle + Math.sin(t * 1.5) * 2,
+    hands: [[319, 391], [314, 384]], elbows: [1, 1], ...pose,
+  };
 }
 /** Dřep: p = 0 stoj, 1 úplně dole. */
 const squat = (p, pose) => ({
-  hip: [lerp(186, 164, p), lerp(232, 338, p)], lean: p * 14, tilt: -p * 10,
+  side: 1, hip: [lerp(186, 160, p), lerp(227, 334, p)], lean: p * 20, tilt: -p * 12,
   work: { x: 176 }, rest: { x: 204 }, ...pose,
 });
 
@@ -81,12 +135,17 @@ export const groups = {
 export const exercises = [
   {
     id: 'pest', group: 'hlavni', title: 'Pěst z nožky', color: '#ffd0e8', preview: 1.2, sided: true, lens: true,
-    text: 'Zatni prsty na noze v pěst. A zase je pořádně natáhni.',
+    text: 'Sedni si a natáhni nohy. Zatni prsty v pěst. A zase je pořádně roztáhni.',
     create: () => ({
-      behind: [stump()],
+      // Sed na zemi, chodidla míří nahoru. Hýbou se hlavně prsty.
       pose(t) {
         const p = hold(t, .7, 1.1, .7, .7);
-        return sit(t, { work: { x: 246, angle: -20, toe: lerp(-32, 52, p), arch: p * 17 }, happy: p > .9 });
+        const foot = { heel: [286, GROUND - 1], turn: -90 };
+        return {
+          side: 1, hip: [128, 374], lean: -8, tilt: 6 + Math.sin(t * 1.3) * 2, happy: p > .9,
+          hands: [[84, 390], [104, 384]], elbows: [-1, -1],
+          work: { ...foot, toe: lerp(-22, 50, p), arch: p * 4 }, rest: { ...foot, heel: [298, GROUND - 5] },
+        };
       },
     }),
   },
@@ -106,32 +165,33 @@ export const exercises = [
         svg('rect', { x: 318, y: GROUND - 31, width: 64, height: 9, rx: 4.500, fill: '#e8b06c' }));
       const carried = { index: -1 };
       return {
-        behind: [stump()], front: [...balls, basket],
+        // Bambulky jsou za nohou, aby je prsty přikryly.
+        behind: [stump(), ...balls], front: [basket],
         pose(t) {
           const beat = 3.4;
           const total = t % (beat * 3 + .8);
           const index = Math.min(2, Math.floor(total / beat));
           const p = total - index * beat;
-          const x = home[index][0] - 46;
-          const [fx, fy, angle, toe] = track(p, [
-            [0, 206, GROUND, 0, 0],
-            [.7, x, GROUND - 14, 0, -25],
-            [1.1, x, GROUND - 4, 4, 38],
-            [1.5, x, GROUND - 4, 4, 42],
-            [2.2, 296, GROUND - 50, -8, 42],
-            [2.5, 296, GROUND - 50, -4, -15],
-            [3.3, 206, GROUND, 0, 0],
+          const reach = home[index][0] + 3;
+          const [to, fy, angle, toe] = track(p, [
+            [0, 246, GROUND, 0, 0],
+            [.7, reach, GROUND - 24, 0, -25],
+            [1.1, reach, GROUND - 17, 0, 30],
+            [1.5, reach, GROUND - 17, 0, 36],
+            [2.2, 344, GROUND - 58, 0, 36],
+            [2.5, 344, GROUND - 58, 0, -25],
+            [3.3, 246, GROUND, 0, 0],
           ]);
           carried.index = p > 1.1 && p < 2.35 ? index : -1;
           balls.forEach((ball, i) => {
-            if (i === index && p >= 2.35) place(ball, [target[i][0], lerp(GROUND - 52, target[i][1], smooth((p - 2.35) / .25))]);
+            if (i === index && p >= 2.35) place(ball, [target[i][0], lerp(GROUND - 48, target[i][1], smooth((p - 2.35) / .25))]);
             else place(ball, i < index ? target[i] : home[i]);
           });
-          return sit(t, { work: { x: fx, y: fy, angle, toe }, happy: p > 2.35 });
+          return sit(t, { work: { reach: to, y: fy, angle, toe }, happy: p > 2.35 });
         },
-        // Bambulka se drží prstů, jejich polohu zná až hotová kostra.
-        after([x, y]) {
-          if (carried.index >= 0) place(balls[carried.index], [x + 1, Math.min(y + 4, GROUND - 9)]);
+        // Bambulka se drží pod prsty, jejich polohu zná až hotová kostra.
+        after({ grip: [x, y] }) {
+          if (carried.index >= 0) place(balls[carried.index], [x, Math.min(y, GROUND - 9)]);
         },
       };
     },
@@ -153,17 +213,16 @@ export const exercises = [
   },
   {
     id: 'spicky', group: 'nozky', title: 'Na špičky', color: '#ffe08a', preview: 1.5,
-    text: 'Paty nahoru, palce drží na zemi. Vydrž a pomalu dolů.',
+    text: 'Přidrž se stolu. Paty nahoru, palce drží na zemi. Vydrž a pomalu dolů.',
     create: () => ({
+      behind: [table()],
       pose(t) {
         const p = hold(t, 1.1, 1.5, 1.1, .7);
         const angle = p * 42;
-        const y = 232 - p * 25;
         return {
-          hip: [190, y], tilt: Math.sin(t * 1.2) * 2, happy: p > .9,
-          hands: [[lerp(136, 98, p), lerp(258, 58, p)], [lerp(244, 282, p), lerp(258, 58, p)]],
-          elbows: [1, -1],
-          work: { x: 172, angle }, rest: { x: 200, angle },
+          side: 1, hip: [182 + p * 5, 227 - p * 22], tilt: Math.sin(t * 1.2) * 2, happy: p > .9,
+          hands: ['down', [264, 220]], elbows: [-1, 1],
+          work: { x: 172, angle }, rest: { x: 186, angle },
         };
       },
     }),
@@ -191,34 +250,26 @@ export const exercises = [
   },
   {
     id: 'drepy', group: 'nozky', title: 'Dřepy', color: '#ffe08a', preview: 1.4,
-    text: 'Chytněte se za ruce a střídejte se ve dřepech.',
+    text: 'Udělej dřep, paty nech na zemi. A zase se zvedni.',
     create: () => ({
       pose(t) {
         const p = hold(t, 1, .7, 1, .8) * .8;
-        const y = lerp(172, 262, p);
-        return squat(p, { hands: [[288, y + 8], [306, y]], elbows: [-1, -1], happy: p < .1 });
+        return squat(p, { hands: ['down', 'down'], happy: p < .1 });
       },
     }),
   },
   {
-    id: 'palce', group: 'nozky', title: 'Palce k sobě', color: '#ffb3c7', preview: 1.4,
-    text: 'Dej chodidla k sobě a dotkni se palci. Uděláš srdíčko.',
+    id: 'palce', group: 'nozky', title: 'Srdíčko', color: '#ffb3c7', preview: 1.4,
+    text: 'Dej chodidla k sobě. Prsty ohni k sobě, uděláš srdíčko. A teď paty a klouby u sebe a prsty roztáhni ven.',
     create() {
-      const toes = [[-13, -45, 11.500], [5, -45, 7], [16, -40, 6], [24, -32, 5.500], [30, -23, 5]];
-      const sole = (side) => svg('g', {}, svg('g', { transform: `scale(${side} 1)` },
-        svg('path', { d: 'M-20-30Q0-46 24-26 34-4 20 18 24 52 4 54-16 54-14 28-10 6-20-30z', fill: '#fbdcc6', stroke: '#d9a88c', 'stroke-width': 2.500 }),
-        ...toes.map(([cx, cy, r]) => svg('circle', { cx, cy, r, fill: '#fbdcc6', stroke: '#d9a88c', 'stroke-width': 2.500 }))));
-      const [left, right] = [sole(-1), sole(1)];
-      const heart = svg('path', { d: 'M0 18C-30-2-20-22-9-20q7 1 9 9 2-8 9-9C20-22 30-2 0 18z', fill: '#ff5d73' });
-      const bubble = svg('g', { transform: 'translate(322 102)' }, svg('circle', { r: 72, fill: '#e9f8ff', stroke: '#fff', 'stroke-width': 7 }), left, right, heart);
+      const soles = createSoles();
       return {
-        behind: [stump()], front: [bubble],
+        behind: [stump()], front: [svg('g', { transform: 'translate(314 104) scale(1.02)' }, svg('circle', { r: 76, fill: '#e9f8ff', stroke: '#fff', 'stroke-width': 7 }), soles.element)],
         pose(t) {
-          const p = hold(t, .8, 1.2, .8, .7);
-          left.setAttribute('transform', `translate(${lerp(-33, -25, p)} 6) rotate(${lerp(-8, 6, p)} 0 50)`);
-          right.setAttribute('transform', `translate(${lerp(33, 25, p)} 6) rotate(${lerp(8, -6, p)} 0 50)`);
-          place(heart, [0, -32], 0, p > .9 ? .8 + Math.sin(t * 6) * .06 : 0);
-          return { ...sit(t, { work: { x: 218 }, rest: { x: 226 } }), happy: p > .9 };
+          // Srdíčko, narovnat, prsty ven, narovnat.
+          const [heart, out] = track(t % 7.6, [[0, 0, 0], [1.1, 1, 0], [2.9, 1, 0], [3.8, 0, 0], [4.9, 0, 1], [6.6, 0, 1], [7.6, 0, 0]]);
+          soles.update(heart, out, t);
+          return { ...sit(t, { work: { x: 222 }, rest: { x: 230 } }), happy: heart > .9 };
         },
       };
     },
@@ -230,8 +281,8 @@ export const exercises = [
       pose(t) {
         const p = hold(t, .9, .9, .9, .5);
         return {
-          hip: [190, 230], lean: p * 5, tilt: p * 4, happy: p > .9,
-          hands: [[lerp(134, 236, p), lerp(256, 212, p)], [lerp(246, 262, p), lerp(256, 214, p)]], elbows: [-1, lerp(1, -1, p)],
+          side: 1, hip: [190, 227], lean: p * 5, tilt: p * 4, happy: p > .9,
+          hands: [[lerp(192, 240, p), lerp(268, 212, p)], [lerp(206, 262, p), lerp(262, 214, p)]], elbows: [-1, -1],
           rest: { x: 184 }, work: { x: lerp(172, 236, p), y: lerp(GROUND, 306, p), angle: 10 * p },
         };
       },
@@ -246,11 +297,11 @@ export const exercises = [
         behind: [toy],
         pose(t) {
           const p = hold(t, .8, 1.7, .8, .8);
-          const x = track(t % 4.1, [[0, 262], [.9, 262], [2.3, 170], [4.1, 170]])[0];
-          place(toy, [Math.floor(t / 4.1) % 2 ? 432 - x : x, GROUND + 2]);
+          const x = track(t % 4.1, [[0, 306], [.9, 306], [2.3, 206], [4.1, 206]])[0];
+          place(toy, [Math.floor(t / 4.1) % 2 ? 512 - x : x, GROUND + 6]);
           return lie(t, p * 62, {
-            hands: [[lerp(236, 222, p), 398], [lerp(240, 226, p), 390]], elbows: [1, 1], happy: p > .9,
-            work: { x: 296 }, rest: { x: 310 },
+            hands: [[lerp(319, 304, p), 391], [lerp(314, 299, p), 384]], happy: p > .9,
+            work: { x: 330 }, rest: { x: 340 },
           });
         },
       };
@@ -258,15 +309,15 @@ export const exercises = [
   },
   {
     id: 'klek', group: 'nozky', title: 'Prsty do špičky', color: '#c3b5f5', preview: .8, lens: true,
-    text: 'Klekni si, prsty ohni do špičky a posaď se na paty.',
+    text: 'Klekni si, prsty na nohou opři o zem a posaď se na paty. A vydrž!',
     create: () => ({
+      // Jen se sedí a čeká, hýbe se dech a hlava.
       pose(t) {
-        const p = hold(t, 1, 1.6, 1, .5);
-        const leg = (x) => ({ x: x - 8, y: GROUND, angle: 62, toe: -62, knee: [x + 84, 386] });
+        const breath = Math.sin(t * 1.6);
+        const leg = (x) => ({ ankle: [x, 361], angle: 78, toe: -78, knee: [x + 66, 385] });
         return {
-          hip: [lerp(196, 166, p), lerp(312, 334, p)], tilt: Math.sin(t * 1.4) * 3, happy: p > .9,
-          hands: [[lerp(140, 196, p), lerp(330, 356, p)], [lerp(252, 236, p), lerp(330, 356, p)]], elbows: [-1, 1],
-          work: leg(142), rest: leg(152),
+          side: 1, hip: [164, 334 + breath * .8], lean: 2, tilt: breath * 2, happy: t % 6 > 3,
+          hands: [[212, 352], [222, 350]], elbows: [-1, -1], work: leg(158), rest: leg(166),
         };
       },
     }),
@@ -277,16 +328,13 @@ export const exercises = [
     create() {
       const toy = ball(27, '#ff8fb0');
       return {
-        front: [toy],
+        behind: [toy],
         pose(t) {
           const p = hold(t, 1, .8, 1, .6);
-          const x = lerp(318, 292, p);
-          const y = lerp(GROUND, 292, p);
-          place(toy, [x + 34, y - 22], p * 60);
-          return lie(t, 0, {
-            hands: [[256, 400], [262, 386]], elbows: [1, 1], happy: p > .9,
-            work: { x, y, angle: -30 - p * 20 }, rest: { x: x + 12, y: y - 6, angle: -30 - p * 20 },
-          });
+          const [x, y] = [lerp(338, 322, p), lerp(384, 274, p)];
+          const turn = lerp(-30, -62, p);
+          place(toy, [x + lerp(26, 24, p), y - lerp(12, 14, p)], p * 60);
+          return lie(t, 0, { happy: p > .9, work: { ankle: [x, y], turn }, rest: { ankle: [x + 8, y - 6], turn } });
         },
       };
     },
@@ -297,16 +345,13 @@ export const exercises = [
     create() {
       const toy = ball(27, '#4db6e8');
       return {
-        front: [toy],
+        behind: [toy],
         pose(t) {
-          const a = Math.sin(t * 1.9) * 24;
-          const x = 230 + Math.sin(a * Math.PI / 180) * 132;
-          const y = 380 - Math.cos(a * Math.PI / 180) * 132;
-          place(toy, [x + 10, y - 30], a * 2);
-          return lie(t, 0, {
-            hands: [[256, 400], [262, 386]], elbows: [1, 1], happy: true,
-            work: { x: x - 8, y: y + 4, turn: a - 50 }, rest: { x: x + 8, y, turn: a - 50 },
-          });
+          const a = 8 + Math.sin(t * 1.9) * 22;
+          const [x, y] = [272 + Math.sin(a * Math.PI / 180) * 142, 382 - Math.cos(a * Math.PI / 180) * 142];
+          place(toy, [x + 20, y - 24], a * 2);
+          const turn = a - 45;
+          return lie(t, 0, { happy: true, work: { ankle: [x - 3, y], turn }, rest: { ankle: [x + 5, y], turn } });
         },
       };
     },
@@ -318,16 +363,16 @@ export const exercises = [
       const cloth = tissue();
       let held = false;
       return {
-        behind: [stump()], front: [cloth],
+        behind: [stump(), cloth],
         pose(t) {
           const p = t % 4.2;
-          const [y, angle, toe] = track(p, [[0, GROUND - 14, 0, -26], [.5, GROUND - 4, 4, -20], [.9, GROUND - 4, 4, 42], [1.7, GROUND - 58, -8, 44], [2.6, GROUND - 58, -8, 44], [2.8, GROUND - 56, -6, -20], [4.2, GROUND - 14, 0, -26]]);
+          const [y, angle, toe] = track(p, [[0, GROUND - 26, 0, -26], [.5, GROUND - 18, 0, -20], [.9, GROUND - 17, 0, 36], [1.7, GROUND - 66, 0, 38], [2.6, GROUND - 66, 0, 38], [2.8, GROUND - 64, 0, -20], [4.2, GROUND - 26, 0, -26]]);
           held = p > .9 && p < 2.7;
-          if (!held) place(cloth, [278, p >= 2.7 ? lerp(GROUND - 52, GROUND - 9, smooth((p - 2.7) / .5)) : GROUND - 9]);
-          return sit(t, { work: { x: 232, y, angle, toe }, happy: p > 1.7 && p < 2.7 });
+          if (!held) place(cloth, [278, p >= 2.7 ? lerp(GROUND - 56, GROUND - 9, smooth((p - 2.7) / .5)) : GROUND - 9]);
+          return sit(t, { work: { reach: 281, y, angle, toe }, happy: p > 1.7 && p < 2.7 });
         },
-        after([x, y]) {
-          if (held) place(cloth, [x + 2, Math.min(y + 5, GROUND - 9)]);
+        after({ grip: [x, y] }) {
+          if (held) place(cloth, [x, Math.min(y + 1, GROUND - 9)]);
         },
       };
     },
@@ -346,9 +391,9 @@ export const exercises = [
           place(toy, [x, y], a * 60);
           const left = x < 232;
           return {
-            hip: [172, 312], lean: 6, tilt: 4 + Math.sin(a) * 4, happy: y < 300,
+            side: 1, hip: [172, 310], lean: 6, tilt: 4 + Math.sin(a) * 4, happy: y < 300,
             hands: [left ? [x - 6, y] : [184, 286], left ? [276, 296] : [x + 6, y]], elbows: [-1, -1],
-            work: { x: 246, knee: [250, 316] }, rest: { x: 98, y: GROUND, angle: 60, toe: -60, knee: [178, 386] },
+            work: { x: 246, knee: [250, 316] }, rest: { ankle: [116, 372], angle: 62, toe: -62, knee: [178, 386] },
           };
         },
       };
@@ -360,11 +405,15 @@ export const exercises = [
     create: () => ({
       pose(t) {
         const p = hold(t, .8, .9, .8, .5);
+        // Chodidlo leží nártem na zemi, zvednutá noha se otáčí celá od kyčle.
+        const lift = p * 48;
+        const knee = [lerp(244, 296, p), lerp(385, 288, p)];
+        const [dx, dy] = [Math.cos(lift * Math.PI / 180) * 70, Math.sin(lift * Math.PI / 180) * 70];
         return {
-          hip: [246, 304], lean: -72, tilt: 74 - p * 4, happy: p > .9, spread: 6,
-          hands: [[150, 392], [172, 386]], elbows: [1, 1],
-          rest: { x: 320, y: GROUND, angle: 20, knee: [252, 384] },
-          work: { x: lerp(326, 352, p), y: lerp(GROUND, 296, p), angle: 20, turn: p * 20, knee: [lerp(258, 312, p), lerp(388, 324, p)] },
+          side: -1, hip: [232, 306], lean: -74, tilt: 74 - p * 4, nod: 62 + p * 4, happy: p > .9, spread: 6,
+          hands: [[150, 386], [166, 381]], elbows: [1, 1],
+          rest: { ankle: [314, 388], turn: 180, mirror: -1, knee: [246, 385] },
+          work: { ankle: [knee[0] + dx, knee[1] + 4 * (1 - p) - dy], turn: 180 + lift, mirror: -1, knee },
         };
       },
     }),
@@ -376,7 +425,7 @@ export const exercises = [
       pose(t) {
         const p = hold(t, 1, 1.2, 1, .5);
         return squat(p, {
-          hands: [[lerp(134, 222, p), lerp(256, 384, p)], [lerp(246, 262, p), lerp(256, 386, p)]], elbows: [-1, 1], happy: p > .9,
+          hands: [[lerp(192, 238, p), lerp(268, 384, p)], [lerp(204, 256, p), lerp(264, 380, p)]], elbows: [-1, -1], happy: p > .9,
         });
       },
     }),
@@ -392,8 +441,9 @@ export const exercises = [
         const up = jump / 46;
         return {
           ...pose, hip: [pose.hip[0], pose.hip[1] - jump],
-          hands: [[lerp(140, 104, up), lerp(256 + p * 70, 40, up)], [lerp(250, 276, up), lerp(256 + p * 70, 40, up)]],
-          elbows: [lerp(-1, 1, up), lerp(1, -1, up)],
+          // Ruce švihnou dopředu.
+          hands: [[lerp(192, 294, up), lerp(268 + p * 100, 112, up)], [lerp(204, 306, up), lerp(264 + p * 100, 100, up)]],
+          elbows: [-1, -1],
           work: foot(176), rest: foot(204),
         };
       },
@@ -412,7 +462,7 @@ export const exercises = [
           place(toy, [x, GROUND - 15], x * 3.6);
           const y = lerp(GROUND, GROUND, p);
           return {
-            hip: [lerp(250, 228, p), lerp(312, 236, p)], lean: lerp(-72, -112, p), tilt: lerp(74, 96, p), spread: 6, happy: p > .9,
+            hip: [lerp(250, 228, p), lerp(312, 236, p)], side: -1, lean: lerp(-72, -112, p), tilt: lerp(74, 96, p), nod: lerp(58, 50, p), spread: 6, happy: p > .9,
             hands: [[lerp(158, 96, p), 392], [lerp(180, 112, p), 388]], elbows: [1, 1],
             work: { x: lerp(318, 296, p), y, angle: lerp(20, 12, p), ...p < .5 ? { knee: [256, 384 - p * 60] } : {} },
             rest: { x: lerp(326, 308, p), y, angle: lerp(20, 12, p), ...p < .5 ? { knee: [264, 384 - p * 60] } : {} },

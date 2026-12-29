@@ -11,7 +11,7 @@ const DEFAULT_LENGTH = 3;
 const GROUP_KEY = 'katia-games:cviceni:group';
 const LENGTH_KEY = 'katia-games:cviceni:leaves';
 const WINGS = ['#ff7f9f', '#ffb52e', '#4db6e8', '#b07be0', '#6cc551', '#ff8a4c', '#f06ec0', '#35b8a6'];
-const VIEW = { x: 40, y: 0, width: 350, height: 415 }; // co musí být z pódia vidět
+const VIEW = { x: 26, y: -30, width: 370, height: 445 }; // co musí být z pódia vidět
 const LENS = { x: 325, y: 108, r: 62, zoom: 1.9 };
 
 setupGame();
@@ -44,9 +44,9 @@ function loadGroup() {
   return Object.keys(groups)[0];
 }
 const inGroup = () => exercises.filter((exercise) => exercise.group === group);
-// Cviků je víc než barev a míst na hlavě, další motýl si sedne na místo prvního.
+// Cviků je víc než barev a květů, další motýl si sedne na místo prvního.
 const wing = (exercise) => WINGS[exercises.indexOf(exercise) % WINGS.length];
-const slot = (figure, exercise) => figure.slots[exercises.indexOf(exercise) % figure.slots.length];
+const slot = (plant, exercise) => plant.slots[exercises.indexOf(exercise) % plant.slots.length];
 
 // ---- Výběr cviku ----
 
@@ -65,7 +65,7 @@ function showMenu() {
     card.type = 'button';
     card.className = 'card';
     card.style.setProperty('--card', exercise.color);
-    card.append(svg('svg', { viewBox: exercise.frame ?? '42 5 340 415', 'aria-hidden': 'true' }, figure.element), exercise.title);
+    card.append(svg('svg', { viewBox: exercise.frame ?? '42 -25 340 445', 'aria-hidden': 'true' }, figure.element), exercise.title);
     if (finished.has(exercise.id)) {
       card.append(svg('svg', { class: 'reward', viewBox: '-28 -26 56 48', 'aria-hidden': 'true' }, butterfly(wing(exercise))));
     }
@@ -136,23 +136,39 @@ function createMeadow() {
   };
 }
 
+/** Kytka vedle postavičky, na kterou si sedají motýli. */
+function createPlant() {
+  const blooms = [[0, -218, 1, '#ffd54a'], [-27, -158, .8, '#ff8fb0'], [26, -128, .8, '#fff']];
+  const bloom = ([x, y, size, color]) => svg('g', { transform: `translate(${x} ${y}) scale(${size})` },
+    ...Array.from({ length: 9 }, (_, i) => svg('ellipse', { cy: -20, rx: 9, ry: 15, fill: color, stroke: '#3a3042', 'stroke-opacity': .12, 'stroke-width': 1.5, transform: `rotate(${i * 40})` })),
+    svg('circle', { r: 13, fill: '#c9803a' }));
+  const slots = [[0, -222], [-30, -162], [28, -132], [-22, -240], [24, -204], [-40, -134], [38, -156], [6, -182]]
+    .map(([x, y]) => svg('g', { transform: `translate(${x} ${y}) scale(.75)` }));
+  const element = svg('g', {},
+    svg('path', { d: 'M0 0Q-6-110 0-218M-2-70Q-8-130-27-158M-2-50Q8-104 26-128', fill: 'none', stroke: '#4f9f3b', 'stroke-width': 6, 'stroke-linecap': 'round' }),
+    svg('path', { d: 'M-2-14C-20-54-42-48-44-60-20-70-4-46-2-14zM-2-22C14-56 34-52 40-64 18-74 2-54-2-22z', fill: '#5fb548' }),
+    ...blooms.map(bloom), ...slots);
+  return { element, slots, move: (x) => element.setAttribute('transform', `translate(${x} ${GROUND - 14})`) };
+}
+
 function start(exercise) {
   playSound('good');
   const figure = createFigure();
   const parts = exercise.create();
   figure.behind.append(...parts.behind ?? []);
   figure.front.append(...parts.front ?? []);
-  for (const done of exercises) if (finished.has(done.id)) slot(figure, done).replaceChildren(butterfly(wing(done)));
+  const plant = createPlant();
+  for (const done of exercises) if (finished.has(done.id)) slot(plant, done).replaceChildren(butterfly(wing(done)));
   figure.element.id = 'figure';
   const meadow = createMeadow();
-  const world = svg('g', {}, meadow.element, figure.element);
+  const world = svg('g', {}, meadow.element, plant.element, figure.element);
   const lens = exercise.lens && createLens();
   if (lens) world.append(lens.element);
   const timer = createTimer(leaves);
   root.replaceChildren(world, timer.element);
 
   session = {
-    exercise, figure, parts, meadow, world, timer, lens,
+    exercise, figure, plant, parts, meadow, world, timer, lens,
     length: leaves * LEAF_SECONDS, elapsed: 0, time: 0, eaten: 0,
     counting: false, paused: false, dancing: false, half: false, sideStart: 0,
   };
@@ -180,9 +196,8 @@ function createLens() {
     svg('circle', { r, fill: 'none', stroke: '#fff', 'stroke-width': 7 }));
   return {
     element,
-    follow([x, y], dt) {
-      const goal = [x - 22, y - 8];
-      focus = focus ? focus.map((v, i) => v + (goal[i] - v) * Math.min(1, dt * 6)) : goal;
+    follow(goal, dt) {
+      focus = focus ? focus.map((v, i) => v + (goal[i] - v) * Math.min(1, dt * 12)) : goal;
       picture.setAttribute('transform', `scale(${zoom}) translate(${-focus[0]} ${-focus[1]})`);
     },
   };
@@ -200,7 +215,7 @@ async function introduce(current) {
 function layout() {
   root.setAttribute('viewBox', `0 0 ${innerWidth} ${innerHeight}`);
   if (!session) return;
-  const { world, timer } = session;
+  const { world, timer, plant } = session;
   const top = task.getBoundingClientRect().bottom + 8;
   const timerScale = Math.min((innerWidth - 24) / timer.width, (innerHeight * .2) / TIMER_HEIGHT, 1.6);
   const timerTop = innerHeight - TIMER_HEIGHT * timerScale - 14;
@@ -208,6 +223,9 @@ function layout() {
   const height = timerTop - 12 - top;
   const scale = Math.min(innerWidth / VIEW.width, height / VIEW.height);
   const y = top + (height - VIEW.height * scale) * .75;
+  // Na širokém displeji stojí kytka stranou, na úzkém za postavičkou u okraje.
+  const left = VIEW.x + VIEW.width / 2 - innerWidth / 2 / scale;
+  plant.move(Math.max(-60, left + 52));
   world.setAttribute('transform', `translate(${innerWidth / 2 - (VIEW.x + VIEW.width / 2) * scale} ${y - VIEW.y * scale}) scale(${scale})`);
 }
 
@@ -229,7 +247,7 @@ function update(dt) {
   const tip = s.figure.update(pose, s.time);
   if (!s.dancing) {
     s.parts.after?.(tip);
-    s.lens?.follow(tip, dt);
+    s.lens?.follow(tip.middle, dt);
   }
   if (pose.scroll) s.meadow.scroll(pose.scroll);
 
@@ -258,9 +276,9 @@ async function finish(s) {
   stop();
 }
 
-/** Motýl doletí z odpočtu na hlavu postavičky a zůstane tam. */
+/** Motýl doletí z odpočtu na kytku a zůstane tam. */
 async function fly([x, y], s) {
-  const target = slot(s.figure, s.exercise);
+  const target = slot(s.plant, s.exercise);
   const wings = butterfly(wing(s.exercise));
   const flyer = svg('g', {}, wings);
   root.append(flyer);
