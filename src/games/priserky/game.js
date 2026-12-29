@@ -4,10 +4,16 @@ import { playSound, say } from '../../shared/sound.js';
 import { categories } from '../../shared/cards.js';
 import { chooseSet, createCard, deal, draggable, sprite, tween, wait } from '../../shared/sorting.js';
 import { createMonster, MONSTER } from './monster.js';
+import { createPaintedMonster } from './malovane.js';
 
 const SETS = [['ovoce', 'zelenina'], ['zelenina', 'sladkosti'], ['jidlo', 'piti'], ['jidlo', 'hracky'], ['kuchyn', 'koupelna']];
 const CARDS = 6;
-const NAMES = ['Modrá', 'Zelená'];
+// Vzhled příšerek, první je výchozí.
+const STYLES = {
+  malovane: { title: 'Malované příšerky', names: ['Modrá', 'Fialová'], create: createPaintedMonster },
+  kreslene: { title: 'Kreslené příšerky', names: ['Modrá', 'Zelená'], create: createMonster },
+};
+const STYLE_KEY = 'katia-games:priserky:style';
 const BUBBLE_COLORS = ['#ff9ebd', '#8fd9ff', '#ffe37a', '#b9f09a', '#d3b8ff'];
 
 setupGame();
@@ -19,6 +25,7 @@ const air = svg('g');
 root.append(ground, stage, table, air);
 
 let ids;
+let style = Object.keys(STYLES)[0];
 let monsters = [];
 let queue = [];
 let card; // kartička na tahu
@@ -62,7 +69,7 @@ function showQueue() {
   })) : []));
 }
 
-const mouthOf = (m) => ({ x: m.sprite.x, y: m.sprite.y + 14 * m.sprite.scale });
+const mouthOf = (m) => ({ x: m.sprite.x, y: m.sprite.y + m.mouthY * m.sprite.scale });
 
 function lookAt(x, y) {
   for (const m of monsters) {
@@ -76,7 +83,7 @@ function lookAt(x, y) {
 const isNear = (m, x, y) => Math.abs(x - m.sprite.x) < 125 * m.sprite.scale && y > m.sprite.y - 170 * m.sprite.scale;
 
 function introduce() {
-  return say(ids.map((id, i) => `${NAMES[i]} příšerka jí ${categories[id].want}.`).join(' '));
+  return say(ids.map((id, i) => `${STYLES[style].names[i]} příšerka jí ${categories[id].want}.`).join(' '));
 }
 
 async function nextCard() {
@@ -260,9 +267,40 @@ requestAnimationFrame(function frame(now) {
 addEventListener('resize', () => { layout(); setTimeout(layout, 700); }); // podruhé kvůli kartičkám, které zrovna letěly
 layout();
 
-ids = await chooseSet(SETS, { repeat: () => { introduce(); } });
+/** Výběr vzhledu příšerek na úvodní obrazovce. */
+function createStylePicker() {
+  try {
+    const saved = localStorage.getItem(STYLE_KEY);
+    if (Object.hasOwn(STYLES, saved)) style = saved;
+  } catch { /* úložiště je zakázané */ }
+  const picker = document.createElement('div');
+  picker.id = 'style';
+  picker.setAttribute('role', 'radiogroup');
+  picker.setAttribute('aria-label', 'Vzhled příšerek');
+  picker.append(...Object.entries(STYLES).map(([id, { title, create }]) => {
+    const input = Object.assign(document.createElement('input'), { type: 'radio', name: 'style', value: id, checked: id === style });
+    input.setAttribute('aria-label', title);
+    input.addEventListener('change', () => {
+      style = id;
+      playSound('tap');
+      try { localStorage.setItem(STYLE_KEY, id); } catch { /* úložiště je zakázané */ }
+    });
+    const label = document.createElement('label');
+    label.append(input, svg('svg', { viewBox: '-120 -168 460 308', 'aria-hidden': 'true' }, ...[0, 1].map((i) => {
+      const monster = create(i, []);
+      monster.draw(0);
+      return svg('g', { transform: `translate(${i * 220} 0)` }, monster.element);
+    })));
+    return label;
+  }));
+  return picker;
+}
+
+const choice = chooseSet(SETS, { repeat: () => { introduce(); } });
+document.querySelector('#sorting-start').append(createStylePicker());
+ids = await choice;
 monsters = ids.map((id, i) => {
-  const m = createMonster(i, categories[id].items.slice(0, 2).map((item) => item.src));
+  const m = STYLES[style].create(i, categories[id].items.slice(0, 2).map((item) => item.src));
   m.id = id;
   m.sprite = sprite(m.element);
   // Klepnutí na příšerku ji nakrmí, tažení není nutné.

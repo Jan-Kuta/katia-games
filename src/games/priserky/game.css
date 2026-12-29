@@ -1,2 +1,21 @@
 body { background: linear-gradient(#efe3ff, #d9f3e4); }
 .monster { cursor: pointer; }
+
+/* Vzhled příšerek: na výšku a na počítači nahoře, na nízkém displeji pod domečkem. */
+#style {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  gap: 8px;
+}
+#style label { display: block; padding: 3px 8px; border: 4px solid transparent; border-radius: 20px; background: #fff; cursor: pointer; }
+#style label:has(:checked) { border-color: #6cc551; }
+#style label:has(:focus-visible) { outline: 4px solid #3a3042; }
+#style input { position: absolute; opacity: 0; pointer-events: none; }
+#style svg { display: block; height: 50px; aspect-ratio: 460 / 308; }
+@media (max-height: 480px) {
+  #style { top: 88px; left: max(6px, env(safe-area-inset-left)); right: auto; flex-direction: column; }
+  #style label { padding: 3px 0; }
+  #style svg { width: 64px; height: auto; }
+}

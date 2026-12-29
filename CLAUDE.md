@@ -72,6 +72,9 @@ a `src/shared/sorting.js`. Které kategorie se spolu hrají, určuje `SETS` v `g
 
 - Nový obrázek: kartička 320×250 WebP do `src/shared/obrazky/<složka>/` a řádek v `cards.js`.
   Věci do domečku jsou SVG 100×100 a potřebují i místo v `domecek/rooms.js`.
+- Příšerky mají dva vzhledy (`STYLES` v `game.js`), volí se na úvodní obrazovce: malované
+  (`malovane.js`, výchozí) a kreslené SVG (`monster.js`). Oba musí mít stejné rozhraní.
+  Díly v `malovane/` jsou vyřezané z `IGNORE/KatiaGames/prisery.png` (není v gitu).
 - Příšerky nesmí jíst zvířátka. Zvířátka patří jen do Vláčků a Práskání.
 - Vláčky jsou vždy dva, horní a dolní, každý s jednou kategorií. Více kategorií najednou tam nedávat.
 - Rybník nekombinovat s mořem, farmou ani ptáky, protože ryba, kachna a čáp by patřily do obojího.

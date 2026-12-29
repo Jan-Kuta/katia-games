@@ -76,6 +76,7 @@ export function createMonster(index, pictures) {
   }
   return {
     element, state, draw,
+    mouthY: 14,
     happy: (on) => { lids.setAttribute('visibility', on ? 'inherit' : 'hidden'); face.setAttribute('visibility', on ? 'hidden' : 'inherit'); },
     disgusted: (on) => bleh.setAttribute('visibility', on ? 'inherit' : 'hidden'),
   };
