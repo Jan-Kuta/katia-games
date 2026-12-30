@@ -1,26 +1,30 @@
-// Kdo jsem? Zvířátko o sobě říká nápovědy a dítě hádá: vybere obrázek, nebo ho řekne nahlas.
+// Kdo jsem? Zvířátko nebo věc o sobě říká nápovědy a dítě hádá: vybere obrázek, nebo ho řekne nahlas.
 import { shuffle } from '../../shared/game.js';
 import { playSound, say } from '../../shared/sound.js';
 import { picture } from '../../shared/words.js';
 import { createDeck, createRounds, html, wait } from '../../shared/rounds.js';
-import { riddles } from './riddles.js';
+import { groups } from './riddles.js';
 
 const FIRST = 2; // kolik nápověd zazní hned
-const draw = createDeck(riddles);
-const src = ({ file }) => picture(`zvirata/${file}.webp`);
+const src = ({ file }) => picture(`${file}.webp`);
+let riddles; // hádanky vybrané kategorie
+let draw;
 let riddle;
 let shown = 0;
 let live;
 
 const game = createRounds({
   id: 'hadej',
-  options: [{ key: 'jak', title: 'Jak hádat', choices: [['3', 'Ze 3 obrázků'], ['6', 'Ze 6 obrázků'], ['slovy', 'Bez obrázků']] }],
+  options: [{ key: 'co', title: 'Co hádat', choices: Object.entries(groups).map(([id, { title, riddles: [first] }]) => [id, title, src(first)]) },
+    { key: 'jak', title: 'Jak hádat', choices: [['3', 'Ze 3 obrázků'], ['6', 'Ze 6 obrázků'], ['slovy', 'Bez obrázků']] }],
   buttons: [
     { id: 'more', icon: 'hint', text: 'Napověz', click: () => tell(1) },
     { id: 'done', icon: 'done', text: 'Povedlo se', main: true, click: () => reveal() },
     { id: 'skip', icon: 'skip', text: 'Jiné', click: () => { playSound('tap'); game.next(); } },
   ],
-  begin({ jak }) {
+  begin({ co, jak }) {
+    riddles = groups[co].riddles;
+    draw = createDeck(riddles);
     document.querySelector('#done').hidden = jak !== 'slovy'; // z obrázků vybírá dítě samo
   },
   async play(isLive) {
@@ -29,7 +33,7 @@ const game = createRounds({
     shown = 0;
     clues.replaceChildren();
     showAnimals();
-    await say('Hádej, kdo jsem!');
+    await say(game.settings.co === 'zvirata' ? 'Hádej, kdo jsem!' : 'Hádej, co jsem!');
     if (isLive()) tell(FIRST);
   },
 });

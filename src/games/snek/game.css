@@ -1,0 +1,16 @@
+body { background: linear-gradient(#cdeeff, #eefbdc); }
+#board { display: block; }
+#scene { overflow: visible; touch-action: none; }
+.shape { cursor: pointer; }
+.shape .spot { filter: drop-shadow(0 5px 0 rgb(0 0 0 / .13)); }
+.spot, .snail { transform-origin: 0 0; }
+.station .spot { opacity: .62; }
+.station.done .spot, .station.now .spot { opacity: 1; }
+.station.done circle { fill: #c9f2ae; }
+.station.now circle { stroke: #ff8a1f; stroke-width: 6; }
+.station.now .spot { animation: call .7s ease-in-out infinite alternate; }
+.station.held .spot { animation: none; }
+.station.held circle { fill: #ffe37a; stroke-width: 9; }
+.awake, .up .asleep { display: none; }
+.up .awake { display: inline; }
+@keyframes call { to { scale: 1.16; } }

@@ -74,7 +74,8 @@
 #play svg { fill: #fff; stroke: #fff; stroke-width: 2; stroke-linejoin: round; }
 #options { display: grid; gap: 14px; }
 #options p { margin: 0 0 6px; font-weight: 700; text-align: center; }
-#options div div { display: flex; justify-content: center; gap: 8px; }
+#options div div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#options img { width: clamp(72px, 15vmin, 130px); aspect-ratio: 1.28; object-fit: contain; border-radius: 10px; }
 #options label {
   display: grid;
   place-items: center;

@@ -71,8 +71,8 @@ postup, oslava) a `src/shared/words.js` (slova se slabikami, spojovník dělí s
 - Asynchronní kroky musí po každém `await` ověřit `live()`, jinak poběží i po přeskočení úkolu.
 - Dokonči: věty a obrázky sloves jsou v `sentences.js`. „Celá věta“ bere jen věty o třech slovech
   a hraje každou třikrát, pokaždé tablet řekne o slovo méně. Trénují se tříslovné věty.
-- Kdo jsem?: hádanky v `riddles.js`, nápovědy od obecné po prozrazující. `similar` jsou zvířátka,
-  která by na hádanku seděla také, a proto se k ní nenabídnou.
+- Kdo jsem?: hádanky v `riddles.js` ve čtyřech kategoriích (`groups`), nápovědy od obecné po prozrazující. `similar` jsou
+  věci, které by na hádanku seděly také, a proto se k ní nenabídnou. Ke každé musí zbýt aspoň pět jiných.
 
 ## Hry Otázky a Příběhy
 
@@ -83,7 +83,7 @@ postup, oslava) a `src/shared/words.js` (slova se slabikami, spojovník dělí s
   po druhém správnou odpověď označí a otázka se za chvíli vrátí.
 - Příběh v `pribehy/stories.js`: jedna krátká věta na obrázek a `talk`, náměty na povídání pro rodiče.
 
-## Hry Šablony, Nástup a Kočička
+## Hry Šablony, Nástup, Raketa a Kočička
 
 - Šablony: druhy úloh jsou v `KINDS` v `sablony/tasks.js`. Čára, která na předloze není, se vůbec nenakreslí,
   stejně tak se nevybarví špatné kolečko. `setting` určuje, která volba z úvodu řídí obtížnost (`when` v `rounds.js`
@@ -91,23 +91,46 @@ postup, oslava) a `src/shared/words.js` (slova se slabikami, spojovník dělí s
 - Nástup! (`nastup`): šablony pro nejmenší. Dítě naloží příšerky do vláčku podle předlohy, nebo pokračuje ve vzoru,
   vláček odjede a praskají se balónky. Kresby jsou v `drawings.js`, příšerky se kromě barvy liší očima a hlavou.
   `icon.svg` je z nich vygenerovaný.
+- Raketa (`raketa`): staví se odspodu, vždy díl, který je na řadě. Čtyři způsoby hry: podle předlohy, po paměti (předlohu
+  zakryje mrak), pokračování vzoru a chybějící díl. Na konci odstartuje a padají hvězdy.
+- Hry na vzory a předlohy mají na konci něco, co odjede nebo odletí. Je to hlavní odměna, u dalších to dodržet.
 - Kočička (`kocka`): místa v `PLACES` v `kocka/game.js`, `layer` říká, jestli je kočka za krabicí, uvnitř, nebo před ní.
   Kresba kočky a tří podob krabice je v `cat.js`.
+
+## Hry pro obě ruce: Pompony a Šnek
+
+- Výchozí je „Obě ruce najednou“ (dva prsty na displeji), volba po jedné je pro začátek a pro myš.
+  Která ruka se dotýká, tablet nepozná, hlídá to rodič.
+- Pompony (`pompony`): první dvojice jde zvednout, až když ji drží oba prsty. Dvojice věcí jsou v `THINGS` v `drawings.js`.
+- Šnek (`snek`): prst jedné ruky drží na spirále, druhá ruka ťuká na stejný tvar. Prst smí po spirále klouzat.
+- Netvrdit, že hry „propojují hemisféry“ nebo zlepšují řeč, výzkum to nedokládá. Trénují souhru rukou a křížení středu těla.
+
+## Hra Rozdíly (`src/games/rozdily/`)
+
+- Obrázky v `pictures.js` jsou složené z dílů, u každého je napsáno, čím se smí lišit (barva, chybí, velikost, směr, tvar).
+  Rozdíl vzniká náhodně. Náměty a druhy rozdílů jsou z PDF „Hledání rozdílů“ od uživatelky.
+- Nová barva dílu musí být na obrázku na první pohled jiná a díl v ní nesmí splynout s podkladem.
 
 ## Třídicí hry
 
 Příšerky, Vláčky, Domeček a Práskání sdílejí `src/shared/cards.js` (kategorie a kartičky)
 a `src/shared/sorting.js`. Které kategorie se spolu hrají, určuje `SETS` v `game.js` každé hry.
 
+- `COMMON_SETS` v `cards.js` jsou dvojice společné pro Vláčky, Práskání a Příšerky (kluk a holka, venku a doma, barvy…).
+  Každá kategorie v nich potřebuje krajinu v `vlacek/habitats.js` a aspoň tři obrázky, které nejsou zvířátka.
+- Podobné barvy (červená a oranžová, modrá a fialová…) spolu nekombinovat.
+- Domeček má kreslené `kuchyn` a `koupelna`, ostatní hry `kuchyne` a `koupelny` s více obrázky.
 - Nový obrázek: kartička 320×250 WebP do `src/shared/obrazky/<složka>/` a řádek v `cards.js`.
   Věci do domečku jsou SVG 100×100 a potřebují i místo v `domecek/rooms.js`.
 - Příšerky mají dva vzhledy (`STYLES` v `game.js`), volí se na úvodní obrazovce: malované
   (`malovane.js`, výchozí) a kreslené SVG (`monster.js`). Oba musí mít stejné rozhraní.
   Díly v `malovane/` jsou vyřezané z `IGNORE/KatiaGames/prisery.png` (není v gitu).
-- Příšerky nesmí jíst zvířátka. Zvířátka patří jen do Vláčků a Práskání.
+- Příšerky nesmí jíst zvířátka ani děti. Zvířátka z barev vynechají, s dětmi (`friend`) se jen kamarádí.
 - Vláčky jsou vždy dva, horní a dolní, každý s jednou kategorií. Více kategorií najednou tam nedávat.
-- Dopravu nekombinovat s hračkami a broučky s rybníkem, některé věci by patřily do obojího.
+- Dopravu nekombinovat s hračkami a hmyz (`broucci`) s rybníkem, některé věci by patřily do obojího.
 - Rybník nekombinovat s mořem, farmou ani ptáky, protože ryba, kachna a čáp by patřily do obojího.
+- Příšerky: na bubliny se nečeká, další kartička přijde hned. Bubliny proto rychle vyletí nad příšerky a klepnutí
+  těsně vedle nich příšerku nenakrmí (`aimedAtBubble`).
 - Chyba je legrace, ne prohra: věc se vrátí a dítě zkouší dál.
 - Zdrojová PDF s kartičkami (nejvíc jich je v „Výukové karty_mix“) jsou v `IGNORE/ucitelnice/` (není v gitu).
 
@@ -119,7 +142,9 @@ na šířku se mají všechny skupiny vejít na jednu obrazovku, počítá s tí
 
 ## Další hry (`src/odkazy.html`)
 
-Tipy pro rodiče podle věku: hry bez mobilu s hračkami a odkazy na cizí weby. Seznam je v `src/odkazy.js`.
+Tipy pro rodiče: hry bez mobilu s hračkami a hry na mobilu (cizí weby a aplikace). Seznam a filtry (kde, věk, placení)
+jsou v `src/odkazy.js`. V řádku je název, štítky, cena a jeden řádek popisu, zbytek až po rozkliknutí.
+Miniatury v `src/odkazy/` jsou vlastní kresby, ne cizí loga.
 Je to jediné místo s odkazy ven, hry samotné nikam neodkazují.
 
 ## Nápady na další hry

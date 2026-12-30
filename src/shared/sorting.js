@@ -19,9 +19,9 @@ export function tween(ms, step) {
   });
 }
 
-/** Rozdá count kartiček, z každé kategorie zhruba stejně. */
-export function deal(ids, count) {
-  const piles = ids.map((id) => shuffle(categories[id].items));
+/** Rozdá count kartiček, z každé kategorie zhruba stejně. allow vyřadí obrázky, které se do hry nehodí. */
+export function deal(ids, count, allow = () => true) {
+  const piles = ids.map((id) => shuffle(categories[id].items.filter(allow)));
   return shuffle(Array.from({ length: count }, (_, i) => piles[i % piles.length][Math.floor(i / piles.length)]).filter(Boolean));
 }
 

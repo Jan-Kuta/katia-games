@@ -1,0 +1,10 @@
+body { background: linear-gradient(#ffe3ec, #fff4dc); }
+#board { display: block; }
+#scene { overflow: visible; }
+.thing, .toy, .cup { transform-origin: 0 0; }
+.queue { pointer-events: none; }
+.queue .thing { opacity: .85; }
+.front .thing { cursor: grab; touch-action: none; }
+.front .toy { filter: drop-shadow(0 4px 0 rgb(0 0 0 / .18)); }
+.held .toy { filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 7px #ff9a4d); }
+.lifted .toy { scale: 1.12; }

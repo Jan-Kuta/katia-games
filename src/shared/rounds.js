@@ -1,7 +1,7 @@
 // Společný základ her, kde úkol zadává tablet a rodič potvrzuje: nastavení na začátku,
 // tlačítka dole, tečky postupu, oslava a návrat na nastavení. Vzhled je v rounds.css.
 import { celebrate, setupGame, shuffle, throwStars } from './game.js';
-import { playSound } from './sound.js';
+import { playSound, say } from './sound.js';
 
 export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -43,7 +43,8 @@ export function createDeck(items) {
 }
 
 /**
- * options  [{ key, title, choices: [[hodnota, text], …], when }], první volba je výchozí,
+ * options  [{ key, title, choices: [[hodnota, text, obrázek], …], when }], první volba je výchozí,
+ *          obrázek je nepovinný, volba s ním se po klepnutí i vysloví,
  *          when(settings) říká, kdy má volba smysl
  * buttons  [{ id, icon, text, main, click }]
  * begin(settings)  začátek hry;  play(live)  nový úkol, live() je false, jakmile už neplatí
@@ -72,14 +73,15 @@ export function createRounds({ id, options, buttons, round = 5, begin, play }) {
     let saved;
     try { saved = localStorage.getItem(key(option.key)); } catch { /* úložiště je zakázané */ }
     settings[option.key] = option.choices.some(([value]) => value === saved) ? saved : option.choices[0][0];
-    const row = html('div', {}, ...option.choices.map(([value, text]) => {
+    const row = html('div', {}, ...option.choices.map(([value, text, image]) => {
       const input = html('input', { type: 'radio', name: option.key, value, checked: settings[option.key] === value });
       input.addEventListener('change', () => {
         settings[option.key] = value;
         showOptions();
+        if (image) say(text);
         try { localStorage.setItem(key(option.key), value); } catch { /* úložiště je zakázané */ }
       });
-      return html('label', {}, input, text);
+      return html('label', {}, input, ...image ? [html('img', { src: image, alt: '', draggable: false })] : [], text);
     }));
     row.setAttribute('role', 'radiogroup');
     row.setAttribute('aria-label', option.title);

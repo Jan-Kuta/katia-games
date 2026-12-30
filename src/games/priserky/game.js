@@ -1,13 +1,13 @@
 // Hladové příšerky: každá jí něco jiného. Správné sousto spolkne a odříhne si bubliny, špatné vyplivne.
 import { celebrate, random, setupGame, svg } from '../../shared/game.js';
 import { playSound, say } from '../../shared/sound.js';
-import { categories } from '../../shared/cards.js';
+import { categories, COMMON_SETS } from '../../shared/cards.js';
 import { chooseSet, createCard, deal, draggable, sprite, tween, wait } from '../../shared/sorting.js';
 import { createMonster, MONSTER } from './monster.js';
 import { createPaintedMonster } from './malovane.js';
 
-const SETS = [['ovoce', 'zelenina'], ['zelenina', 'sladkosti'], ['jidlo', 'piti'], ['jidlo', 'hracky'], ['kuchyn', 'koupelna'],
-  ['doprava', 'ovoce'], ['nadobi', 'umyvarna'], ['uklid', 'priroda']];
+const SETS = [['ovoce', 'zelenina'], ['zelenina', 'sladkosti'], ['jidlo', 'piti'], ['jidlo', 'hracky'], 
+  ['doprava', 'ovoce'], ['nadobi', 'umyvarna'], ['uklid', 'priroda'], ...COMMON_SETS];
 const CARDS = 6;
 // Vzhled příšerek, první je výchozí.
 const STYLES = {
@@ -32,6 +32,7 @@ let queue = [];
 let card; // kartička na tahu
 let busy = true;
 let bubbles = [];
+let lastPop = -1000;
 let view = {};
 
 function layout() {
@@ -51,10 +52,12 @@ function layout() {
   const top = base - tall * scale;
   view = {
     scale,
+    clear: 0,
     x: width / 2,
     y: wide ? height * .42 : 84 + (top - 84) * .46,
     card: Math.min(wide ? width * .24 : width * .6, (wide ? height * .42 : top - 110) * 1.15, 300) / 100,
   };
+  view.clear = Math.min(top, view.y - view.card * 40);
   if (card && !card.held) card.set({ x: view.x, y: view.y, scale: view.card });
   showQueue();
 }
@@ -84,7 +87,10 @@ function lookAt(x, y) {
 const isNear = (m, x, y) => Math.abs(x - m.sprite.x) < 125 * m.sprite.scale && y > m.sprite.y - 170 * m.sprite.scale;
 
 function introduce() {
-  return say(ids.map((id, i) => `${STYLES[style].names[i]} příšerka jí ${categories[id].want}.`).join(' '));
+  return say(ids.map((id, i) => {
+    const { friend, want } = categories[id];
+    return `${STYLES[style].names[i]} příšerka ${friend ? `se kamarádí s ${friend}` : `jí ${want}`}.`;
+  }).join(' '));
 }
 
 async function nextCard() {
@@ -100,7 +106,7 @@ async function nextCard() {
     move(x, y) {
       lookAt(current.x, current.y);
       // Příšerka otevírá pusu, když se k ní jídlo blíží.
-      for (const m of monsters) m.target = isNear(m, x, y) ? .7 : 0;
+      for (const m of monsters) m.target = isNear(m, x, y) && !categories[item.category].friend ? .7 : 0;
     },
     async drop(moved, x, y) {
       for (const m of monsters) m.target = undefined;
@@ -128,6 +134,7 @@ const chew = (m, times) => tween(times * 260, (p) => {
 
 async function feed(m) {
   if (busy) return;
+  if (categories[card.item.category].friend) return hug(m);
   busy = true;
   const eaten = card;
   const mouth = mouthOf(m);
@@ -183,6 +190,39 @@ async function feed(m) {
   nextCard();
 }
 
+/** Děti se nejedí: příšerka se s kamarádem pomazlí a on vesele odskáče. */
+async function hug(m) {
+  busy = true;
+  const guest = card;
+  const scale = m.sprite.scale * .95;
+  playSound('whoosh');
+  await guest.fly({ x: m.sprite.x, y: m.sprite.y + 70 * m.sprite.scale, scale }, 450, 30);
+  if (guest.item.category !== m.id) {
+    playSound('boing');
+    say(`Já se kamarádím s ${categories[m.id].friend}.`);
+    await tween(650, (p) => { m.state.tilt = Math.sin(p * Math.PI * 5) * 5; });
+    await guest.fly({ x: view.x, y: view.y, scale: view.card }, 550, innerHeight * .08);
+    lookAt(view.x, view.y);
+    busy = false;
+    return;
+  }
+  card = undefined;
+  showQueue();
+  m.happy(true);
+  playSound('laugh');
+  blow(m, 4);
+  await tween(1100, (p) => {
+    const swing = Math.sin(p * Math.PI * 4);
+    m.state.tilt = swing * 5;
+    guest.set({ angle: swing * 9, scale: scale * (1 + Math.abs(swing) * .06) });
+  });
+  m.state.tilt = 0;
+  await guest.fly({ y: -120, angle: 0 }, 600);
+  guest.element.remove();
+  m.happy(false);
+  nextCard();
+}
+
 async function burp(m, count) {
   playSound('burp');
   blow(m, count);
@@ -193,7 +233,11 @@ async function burp(m, count) {
   m.state.open = 0;
 }
 
-/** Bubliny letí z pusy a dají se prásknout. */
+/** Klepnutí těsně vedle bubliny nebo hned po prasknutí patřilo bublině, ne příšerce. */
+const aimedAtBubble = ({ clientX, clientY }) => performance.now() - lastPop < 500
+  || bubbles.some((b) => b.delay <= 0 && Math.hypot(b.x - clientX, b.y - clientY) < b.r + 60);
+
+/** Bubliny z pusy rychle vyletí nad příšerky, tam zpomalí a dají se prásknout. */
 function blow(m, count) {
   const { x, y } = mouthOf(m);
   for (let i = 0; i < count; i++) {
@@ -204,7 +248,7 @@ function blow(m, count) {
       svg('circle', { r, fill: color, 'fill-opacity': .45, stroke: color, 'stroke-width': 3 }),
       svg('path', { d: `M${-r * .6} ${-r * .15}Q${-r * .5} ${-r * .6} ${-r * .1} ${-r * .65}`, fill: 'none', stroke: '#fff', 'stroke-width': r * .16, 'stroke-linecap': 'round' }));
     const bubble = Object.assign(sprite(element, { x, y, scale: .1 }), {
-      r, delay: i * random(.03, .1), age: 0, vx: random(-130, 130), vy: random(-190, -60), phase: random(0, 6),
+      r, delay: i * random(.03, .1), age: 0, vx: random(-130, 130), vy: random(-260, -160), phase: random(0, 6),
     });
     element.addEventListener('pointerdown', () => pop(bubble));
     air.append(element);
@@ -215,6 +259,7 @@ function blow(m, count) {
 function pop(bubble) {
   if (!bubbles.includes(bubble)) return;
   bubbles = bubbles.filter((b) => b !== bubble);
+  lastPop = performance.now();
   playSound('pop');
   const drops = Array.from({ length: 8 }, (_, i) => svg('circle', { cx: Math.cos(i * .785) * bubble.r, cy: Math.sin(i * .785) * bubble.r, r: 6, fill: BUBBLE_COLORS[i % 5] }));
   const burst = svg('g', {}, ...drops);
@@ -224,10 +269,10 @@ function pop(bubble) {
 }
 
 async function finish() {
-  // Velké společné říhnutí a obrazovka plná bublin.
+  // Společné říhnutí na závěr, dohromady šest bublin.
   await wait(300);
   for (const m of monsters) m.happy(true);
-  await Promise.all(monsters.map((m) => burp(m, 14)));
+  await Promise.all(monsters.map((m) => burp(m, 3)));
   await tween(900, (p) => { for (const m of monsters) m.state.fat = (1 - p) * m.state.fat; });
   const until = performance.now() + 12000;
   while (bubbles.length && performance.now() < until) await wait(150);
@@ -237,7 +282,7 @@ async function finish() {
 }
 
 function startRound() {
-  queue = deal(ids, CARDS);
+  queue = deal(ids, CARDS, (item) => !item.animal); // příšerky nejedí zvířátka
   for (const m of monsters) m.state.fat = 0;
   nextCard();
 }
@@ -255,7 +300,8 @@ requestAnimationFrame(function frame(now) {
     if (b.delay > 0) continue;
     b.age += dt;
     b.vx *= 1 - dt * .9;
-    b.vy += (-42 - b.vy) * dt * .8;
+    // Před příšerkou ani kartičkou se nezdržují, pomalu plavou až nad nimi.
+    b.vy += (b.y > view.clear ? -innerHeight * 1.1 - b.vy : -65 - b.vy) * dt * 7;
     b.x = Math.max(b.r, Math.min(innerWidth - b.r, b.x + (b.vx + Math.sin(b.age * 2 + b.phase) * 22) * dt));
     b.y += b.vy * dt;
     b.scale = Math.min(1, b.age * 3 + .1);
@@ -301,11 +347,11 @@ const choice = chooseSet(SETS, { repeat: () => { introduce(); } });
 document.querySelector('#sorting-start').append(createStylePicker());
 ids = await choice;
 monsters = ids.map((id, i) => {
-  const m = STYLES[style].create(i, categories[id].items.slice(0, 2).map((item) => item.src));
+  const m = STYLES[style].create(i, categories[id].items.filter((item) => !item.animal).slice(0, 2).map((item) => item.src));
   m.id = id;
   m.sprite = sprite(m.element);
   // Klepnutí na příšerku ji nakrmí, tažení není nutné.
-  m.element.addEventListener('pointerdown', () => { if (card && !card.held) feed(m); });
+  m.element.addEventListener('pointerdown', (event) => { if (card && !card.held && !aimedAtBubble(event)) feed(m); });
   stage.append(m.element);
   return m;
 });

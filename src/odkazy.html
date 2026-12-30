@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Další hry – Katia Games</title>
-  <meta name="description" content="Hry jinde na internetu a hry bez mobilu podle věku.">
+  <meta name="description" content="Hry bez mobilu a hry na mobilu podle věku a ceny.">
   <meta name="theme-color" content="#bfe8ff">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -22,9 +22,10 @@
     <h1>Další hry</h1>
   </header>
   <main>
-    <div id="ages" role="radiogroup" aria-label="Věk dítěte"></div>
+    <div id="filters"></div>
     <section id="offline"><h2>Hry bez mobilu</h2><div class="games"></div></section>
-    <section id="online"><h2>Hry na internetu</h2><p class="note">Otevřou se na cizích stránkách a potřebují připojení.</p><div class="games"></div></section>
+    <section id="online"><h2>Hry na mobilu</h2><p class="note">Jsou to cizí aplikace a weby. Ceny se můžou změnit.</p><div class="games"></div></section>
+    <section id="nothing" hidden><p>Takovou hru tu zatím nemáme. Zkus jiný výběr.</p></section>
   </main>
 </body>
 </html>

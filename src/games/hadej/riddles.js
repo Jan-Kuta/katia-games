@@ -1,6 +1,6 @@
-// Hádanky: název, obrázek ve zvirata/, nápovědy od obecné po prozrazující a podobná zvířátka,
-// která se k hádance nesmí nabídnout, protože by na ni skoro seděla taky.
-export const riddles = [
+// Hádanky: název, obrázek v src/shared/obrazky/, nápovědy od obecné po prozrazující a podobné věci,
+// které se k hádance nesmí nabídnout, protože by na ni skoro seděly taky. Ke každé musí zbýt aspoň pět jiných.
+const animals = [
   ['labuť', 'labut', ['Mám bílé peří.', 'Často plavu na rybníku.', 'Mám dlouhý krk.', 'Moje mláďátka jsou šedá.'], ['husa', 'kachna']],
   ['kachna', 'kachna', ['Mám křídla a zobák.', 'Umím plavat na rybníku.', 'Moje mláďátka jsou žlutá.', 'Dělám kač, kač.'], ['labuť', 'slepice']],
   ['čáp', 'cap', ['Mám křídla.', 'Mám dlouhé červené nohy.', 'Mám dlouhý červený zobák.', 'Stavím si hnízdo na komíně.'], ['labuť']],
@@ -36,4 +36,81 @@ export const riddles = [
   ['opice', 'opice', ['Mám šikovné ruce.', 'Lezu po stromech.', 'Podobám se lidem.', 'Mám ráda banány.'], ['veverka', 'kočka']],
   ['papoušek', 'papousek', ['Mám křídla.', 'Mám zahnutý zobák.', 'Mám barevné peří.', 'Umím se naučit mluvit.'], ['kohout', 'sova']],
   ['had', 'had', ['Umím se stočit.', 'Nemám nohy.', 'Lezu po břiše.', 'Dělám sss.'], ['šnek', 'ježek']],
-].map(([name, file, clues, similar]) => ({ name, file, clues, similar }));
+].map(([name, file, ...rest]) => [name, `zvirata/${file}`, ...rest]);
+
+const household = [
+  ['postel', 'nabytek/postel', ['Jsem velká a měkká.', 'Stojím v ložnici.', 'Mám polštář a peřinu.', 'Večer si do mě lehneš a spíš.'], ['gauč']],
+  ['gauč', 'nabytek/gauc', ['Jsem velký a měkký.', 'Stojím v obýváku.', 'Mám polštářky.', 'Sedí na mně celá rodina.'], ['postel']],
+  ['lampa', 'nabytek/lampa', ['Stojím na stolku.', 'Mám vypínač.', 'Zapneš mě, když je tma.', 'Svítím.'], ['televize']],
+  ['skříň', 'nabytek/skrin', ['Jsem velká a ze dřeva.', 'Mám dveře.', 'Mám šuplíky.', 'Schováváš do mě oblečení.'], ['lednice']],
+  ['zrcadlo', 'nabytek/zrcadlo', ['Visím na zdi.', 'Jsem hladké a lesklé.', 'Můžu se rozbít.', 'Když se na mě podíváš, uvidíš sebe.'], []],
+  ['televize', 'nabytek/televize', ['Mám velkou obrazovku.', 'Mám ovladač.', 'Umím mluvit i hrát.', 'Díváš se na mně na pohádky.'], ['lampa']],
+  ['vysavač', 'uklid/vysavac', ['Pomáhám uklízet.', 'Mám kolečka a dlouhou hadici.', 'Hodně hučím.', 'Vysávám drobky z koberce.'], ['koště', 'fén']],
+  ['koště', 'uklid/koste', ['Pomáhám uklízet.', 'Jsem potichu.', 'Mám dlouhou tyč.', 'Zametám podlahu.'], ['vysavač']],
+  ['lednice', 'kuchyne/lednice', ['Stojím v kuchyni.', 'Mám dveře.', 'Uvnitř svítím.', 'Držím jídlo v chladu.'], ['sporák', 'skříň']],
+  ['sporák', 'kuchyne/sporak', ['Stojím v kuchyni.', 'Mám knoflíky.', 'Pozor, umím pálit!', 'Vaří se na mně oběd.'], ['lednice', 'hrnec']],
+  ['hrnec', 'nadobi/hrnec', ['Jsem z kovu.', 'Mám dvě ouška.', 'Mám pokličku.', 'Vaří se ve mně polévka.'], ['sporák', 'lžíce']],
+  ['hrnek', 'nadobi/hrnek', ['Bydlím v kuchyni.', 'Mám jedno ouško.', 'Naleješ do mě čaj.', 'Pije se ze mě.'], ['hrnec']],
+  ['lžíce', 'nadobi/lzice', ['Jsem z kovu.', 'Ležím vedle talíře.', 'Vejdu se do pusy.', 'Jíš se mnou polévku.'], ['nůž', 'hrnec']],
+  ['nůž', 'nadobi/nuz', ['Jsem z kovu.', 'Ležím vedle talíře.', 'Pozor, jsem ostrý!', 'Krájím chleba.'], ['lžíce']],
+  ['vana', 'koupelna/vana', ['Jsem veliká a bílá.', 'Stojím v koupelně.', 'Napustíš do mě vodu.', 'Koupeš se ve mně.'], ['pračka', 'záchod']],
+  ['záchod', 'koupelna/zachod', ['Jsem bílý.', 'Mám víko.', 'Sedáš si na mě.', 'Nakonec mě musíš spláchnout.'], ['vana', 'pračka']],
+  ['pračka', 'koupelna/pracka', ['Jsem veliká a bílá.', 'Mám kulatá dvířka.', 'Točím se dokola.', 'Peru špinavé oblečení.'], ['vana', 'lednice', 'záchod']],
+  ['kartáček', 'umyvarna/kartacek', ['Bydlím v koupelně.', 'Jsem malý.', 'Dáš na mě pastu.', 'Čistíš si se mnou zuby.'], []],
+  ['mýdlo', 'umyvarna/mydlo', ['Bydlím v koupelně.', 'Hezky voním.', 'Dělám bublinky.', 'Myješ si se mnou ruce.'], []],
+  ['ručník', 'umyvarna/rucnik', ['Bydlím v koupelně.', 'Jsem měkký.', 'Čekám na tebe po koupání.', 'Utřeš se do mě.'], []],
+  ['hřeben', 'umyvarna/hreben', ['Bydlím v koupelně.', 'Vejdu se do ruky.', 'Mám hodně zubů, ale nekoušu.', 'Češeš si se mnou vlasy.'], ['fén', 'kartáček']],
+  ['fén', 'umyvarna/fen', ['Bydlím v koupelně.', 'Hodně hučím.', 'Foukám teplý vzduch.', 'Suším mokré vlasy.'], ['hřeben', 'vysavač']],
+];
+
+const transport = [
+  ['auto', 'doprava/auto', ['Mám čtyři kola.', 'Jezdím po silnici.', 'Mám volant a pásy.', 'Vozím celou rodinu na výlet.'], ['policejní auto', 'autobus', 'sanitka']],
+  ['autobus', 'doprava/autobus', ['Jezdím po silnici.', 'Jsem dlouhý a mám hodně oken.', 'Zastavuju na zastávce.', 'Vozím hodně lidí najednou.'], ['tramvaj', 'vlak']],
+  ['vlak', 'doprava/vlak', ['Jsem hodně dlouhý.', 'Jezdím po kolejích.', 'Čekáš na mě na nádraží.', 'Mám vagóny.'], ['tramvaj', 'autobus']],
+  ['tramvaj', 'doprava/tramvaj', ['Vozím lidi po městě.', 'Jezdím po kolejích.', 'Nade mnou jsou dráty.', 'Dělám cink, cink.'], ['vlak', 'autobus']],
+  ['letadlo', 'doprava/letadlo', ['Vozím lidi na dovolenou.', 'Čekáš na mě na letišti.', 'Mám dvě velká křídla.', 'Létám vysoko nad mraky.'], ['vrtulník']],
+  ['vrtulník', 'doprava/vrtulnik', ['Umím létat.', 'Nemám křídla.', 'Dělám veliký hluk.', 'Na střeše se mi točí velká vrtule.'], ['letadlo']],
+  ['balón', 'doprava/balon', ['Umím létat.', 'Jsem veliký a kulatý.', 'Lidé ve mně stojí v košíku.', 'Létám potichu, kam fouká vítr.'], []],
+  ['loď', 'doprava/lod', ['Nemám žádná kola.', 'Vozím hodně lidí.', 'Mám kapitána.', 'Pluju po moři.'], ['plachetnice']],
+  ['plachetnice', 'doprava/plachetnice', ['Nemám žádná kola.', 'Pluju po vodě.', 'Pohání mě vítr.', 'Mám velké plachty.'], ['loď', 'balón']],
+  ['kolo', 'doprava/kolo', ['Nemám motor.', 'Mám řídítka.', 'Sedíš na mně a máš na hlavě helmu.', 'Musíš šlapat do pedálů.'], ['koloběžka']],
+  ['koloběžka', 'doprava/kolobezka', ['Nemám motor.', 'Mám řídítka.', 'Nemám sedátko, stojíš na mně.', 'Jednou nohou se odrážíš.'], ['kolo']],
+  ['traktor', 'doprava/traktor', ['Mám silný motor.', 'Pomáhám na farmě.', 'Jezdím po poli.', 'Vzadu mám obrovská kola.'], ['bagr']],
+  ['bagr', 'doprava/bagr', ['Mám silný motor.', 'Pracuju na stavbě.', 'Mám dlouhou ruku.', 'Kopu velké díry.'], ['traktor']],
+  ['hasičské auto', 'doprava/hasici', ['Umím houkat.', 'Jsem velké a červené.', 'Vozím hodně vody.', 'Jezdím hasit oheň.'], ['policejní auto', 'sanitka']],
+  ['policejní auto', 'doprava/policie', ['Umím houkat.', 'Jezdím moc rychle.', 'Na střeše mám maják.', 'Honím zloděje.'], ['hasičské auto', 'sanitka', 'auto']],
+  ['sanitka', 'doprava/sanitka', ['Umím houkat.', 'Jsem žlutá.', 'Jezdí ve mně doktor.', 'Vozím nemocné do nemocnice.'], ['policejní auto', 'hasičské auto']],
+  ['popelářské auto', 'doprava/popelari', ['Jsem velké a oranžové.', 'Jezdím od domu k domu.', 'Trochu smrdím.', 'Vysypávám popelnice.'], []],
+];
+
+const food = [
+  ['banán', 'jidlo/banan', ['Jsem ovoce.', 'Jsem žlutý.', 'Musíš mě oloupat.', 'Jsem dlouhý a mají mě rády opice.'], []],
+  ['jablko', 'jidlo/jablko', ['Jsem ovoce.', 'Rostu na stromě.', 'Jsem kulaté a křupu.', 'Peče se ze mě štrúdl.'], ['hruška', 'pomeranč']],
+  ['hruška', 'jidlo/hruska', ['Jsem ovoce.', 'Rostu na stromě.', 'Jsem sladká a šťavnatá.', 'Dole jsem tlustá a nahoře tenká.'], ['jablko', 'pomeranč']],
+  ['jahoda', 'jidlo/jahoda', ['Jsem ovoce.', 'Rostu na zemi na záhonku.', 'Jsem malá a sladká.', 'Jsem červená a mám malinká zrníčka.'], ['rajče']],
+  ['pomeranč', 'jidlo/pomeranc', ['Jsem ovoce.', 'Jsem kulatý.', 'Musíš mě oloupat.', 'Jsem oranžový a dělá se ze mě džus.'], ['jablko', 'banán']],
+  ['mrkev', 'jidlo/mrkev', ['Jsem zelenina.', 'Rostu pod zemí.', 'Jsem oranžová.', 'Mají mě rádi zajíčci.'], []],
+  ['okurka', 'jidlo/okurka', ['Jsem zelenina.', 'Jsem dlouhá.', 'Jsem zelená.', 'Krájí se ze mě kolečka do salátu.'], []],
+  ['rajče', 'jidlo/rajce', ['Jsem zelenina.', 'Jsem kulaté.', 'Jsem červené a šťavnaté.', 'Dělá se ze mě kečup.'], ['jahoda']],
+  ['cibule', 'jidlo/cibule', ['Jsem zelenina.', 'Rostu v zemi.', 'Mám hodně slupek.', 'Když mě krájíš, pláčeš.'], ['mrkev']],
+  ['kukuřice', 'jidlo/kukurice', ['Rostu na poli.', 'Jsem žlutá.', 'Mám hodně zrníček.', 'Dělá se ze mě popcorn.'], ['banán']],
+  ['chleba', 'jidlo/chleba', ['Peče mě pekař.', 'Mám křupavou kůrku.', 'Krájí se ze mě krajíce.', 'Namažeš si mě máslem.'], ['rohlík']],
+  ['rohlík', 'jidlo/rohlik', ['Peče mě pekař.', 'Mám křupavou kůrku.', 'Jsem dlouhý.', 'Vejdu se ti do ruky.'], ['chleba']],
+  ['sýr', 'jidlo/syr', ['Bydlím v lednici.', 'Jsem z mléka.', 'Dáš si mě na chleba.', 'Mívám díry a mají mě rády myši.'], ['mléko']],
+  ['vajíčko', 'jidlo/vajicko', ['Mám tenkou skořápku.', 'Uvnitř jsem bílé a žluté.', 'Můžeš si mě uvařit.', 'Snesla mě slepice.'], []],
+  ['mléko', 'jidlo/mleko', ['Bydlím v lednici.', 'Nekoušeš mě, piješ mě.', 'Jsem bílé.', 'Dává mě kráva.'], ['sýr', 'čaj']],
+  ['čaj', 'jidlo/caj', ['Nekoušeš mě, piješ mě.', 'Bývám v hrnečku.', 'Jsem horký.', 'Vaří se ze sáčku nebo z bylinek.'], ['mléko', 'polévka']],
+  ['polévka', 'jidlo/polevka', ['Jsem teplá.', 'Vařím se v hrnci.', 'Bývám v talíři před hlavním jídlem.', 'Jíš mě lžící.'], ['čaj']],
+  ['dort', 'jidlo/dort', ['Jsem sladký.', 'Mám krém.', 'Krájí se ze mě kousky.', 'Na narozeniny mám svíčky.'], ['zmrzlina', 'lízátko']],
+  ['zmrzlina', 'jidlo/zmrzlina', ['Jsem sladká.', 'V létě si mě dáš nejradši.', 'Jsem moc studená.', 'Bývám v kornoutku.'], ['dort', 'lízátko']],
+  ['lízátko', 'jidlo/lizatko', ['Jsem sladké.', 'Jsem kulaté a barevné.', 'Držíš mě za tyčku.', 'Lížeš mě, ale nestudím.'], ['zmrzlina', 'dort']],
+];
+
+const create = (list) => list.map(([name, file, clues, similar]) => ({ name, file, clues, similar }));
+/** Kategorie na výběr, obrázek na tlačítku je z první hádanky. */
+export const groups = {
+  zvirata: { title: 'Zvířátka', riddles: create(animals) },
+  domacnost: { title: 'Domácnost', riddles: create(household) },
+  doprava: { title: 'Doprava', riddles: create(transport) },
+  jidlo: { title: 'Jídlo', riddles: create(food) },
+};

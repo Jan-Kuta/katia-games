@@ -11,7 +11,7 @@ h1 { flex: 1; margin: 0; font-size: clamp(1.6rem, 6vw, 2.6rem); }
 #mute .off, #mute[aria-pressed="false"] .on { display: none; }
 #mute[aria-pressed="false"] .off { display: inline; }
 
-/* Šířka dlaždice --w: na telefonu tři vedle sebe, na tabletu na výšku pět, na šířku devět ve dvou skupinách. */
+/* Šířka dlaždice --w: na telefonu tři vedle sebe, na tabletu na výšku pět, na šířku jedenáct ve dvou skupinách. */
 #games {
   --w: calc((100vw - 60px) / 3);
   --gap: 8px;
@@ -27,7 +27,7 @@ h1 { flex: 1; margin: 0; font-size: clamp(1.6rem, 6vw, 2.6rem); }
   #games { --w: calc((100vw - 120px) / 5); --gap: 12px; --pad: 16px; padding-inline: 16px; }
 }
 @media (min-width: 900px) {
-  #games { --w: min(calc((100vw - 220px) / 9), 170px); }
+  #games { --w: min(calc((100vw - 220px) / 11), 170px); }
 }
 section { padding: var(--pad); border-radius: calc(var(--w) * .2 + 6px); background: var(--group); }
 section[hidden] { display: none; }

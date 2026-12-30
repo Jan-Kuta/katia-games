@@ -66,8 +66,8 @@ a Coffee se vyplňují nahoře v `src/info.js`; prázdný odkaz se nezobrazí.
 
 ## Další hry jinde
 
-Pole „Další hry“ na rozcestníku otevírá `src/odkazy.html`: hry bez mobilu a odkazy na cizí weby
-podle věku dítěte. Seznam je nahoře v `src/odkazy.js`.
+Pole „Další hry“ na rozcestníku otevírá `src/odkazy.html`: hry bez mobilu a hry na mobilu
+od jiných autorů, s filtry podle místa, věku a placení. Seznam je nahoře v `src/odkazy.js`, miniatury v `src/odkazy/`.
 
 ## Nápady na hry
 

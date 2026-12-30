@@ -16,7 +16,7 @@
   padding: max(84px, env(safe-area-inset-top)) 16px 16px;
 }
 #sorting-start button {
-  width: min(calc(50vw - 24px), 300px, 40vh);
+  width: min(calc(50% - 8px), 300px, 40vh);
   padding: 12px;
   border: 0;
   border-radius: 26px;

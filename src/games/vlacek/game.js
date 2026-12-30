@@ -1,14 +1,14 @@
-// Zvířecí vláčky: jeden jede nahoře, druhý dole, každý do jiné krajiny.
-// Zvířátka nastoupí podle toho, kde bydlí, a vláčky je odvezou domů.
+// Vláčky: jeden jede nahoře, druhý dole, každý do jiné krajiny.
+// Zvířátka a věci nastoupí podle toho, kam patří, a vláčky je tam odvezou.
 import { celebrate, fitGrid, random, setupGame, svg, throwStars } from '../../shared/game.js';
 import { playSound, say } from '../../shared/sound.js';
-import { categories } from '../../shared/cards.js';
+import { categories, COMMON_SETS } from '../../shared/cards.js';
 import { chooseSet, createCard, deal, draggable, smooth, sprite, tween, wait } from '../../shared/sorting.js';
 import { createTrain, SEAT, TRAIN_HEIGHT, TRAIN_WIDTH, WAGONS } from './train.js';
-import { habitat } from './habitats.js';
+import { landscape } from './habitats.js';
 
 const SETS = [['les', 'farma'], ['savana', 'more'], ['rybnik', 'les'], ['farma', 'more'], ['ptaci', 'savana'], ['more', 'ptaci'],
-  ['broucci', 'more'], ['savana', 'broucci']];
+  ['broucci', 'more'], ['savana', 'broucci'], ['broucci', 'farma'], ...COMMON_SETS];
 const CARDS = WAGONS * 2;
 const TOP = 80; // místo pro tlačítka
 const START = 1.8; // délka nástupiště v násobcích šířky obrazovky
@@ -55,7 +55,7 @@ function drawLand({ land, id, rail, height }) {
   const hills = svg('svg', { width: long, height, viewBox: `0 0 ${long} ${height}` });
   for (let x = 0; x < long + 300; x += 300) hills.append(svg('ellipse', { cx: x, cy: rail + 60, rx: 240, ry: 120 + (x % 200) * .3, fill: x % 600 ? '#b6e49b' : '#a8dc8b' }));
   hills.append(svg('rect', { y: rail - 12, width: long, height, fill: '#8fd070' }));
-  land.replaceChildren(...parts, hills, habitat(id, { x: long - 1, y: 0, width: width + 2, height }, 'xMidYMax'));
+  land.replaceChildren(...parts, hills, landscape(id, { x: long - 1, y: 0, width: width + 2, height }));
 }
 
 function layout() {
@@ -141,7 +141,7 @@ async function board(card, lane) {
   await card.fly(right ? place : { ...place, y: place.y - 14 * view.scale }, 520, 30);
   if (!right) {
     playSound('boing');
-    say('Tady nebydlím!');
+    say(card.item.animal ? 'Tady nebydlím!' : 'Sem nepatřím!');
     await tween(700, (p) => card.set({ angle: Math.sin(p * Math.PI * 6) * 14 }));
     await card.fly(card.home, 520, 30);
     busy = false;
@@ -160,7 +160,7 @@ async function board(card, lane) {
 
 /** Vláčky dojedou do svých krajin a zvířátka tam vystoupí. */
 async function deliver() {
-  say('Jedeme domů!');
+  say(cards.every((c) => c.item.animal) ? 'Jedeme domů!' : 'Jedeme!');
   for (const lane of trains) {
     await drive(lane, START, 2300);
     playSound('toot');

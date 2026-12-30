@@ -1,12 +1,11 @@
 // Práskací třídění: „Práskni ovoce!“ Správný balónek praskne, špatný se jen zachichotá a odskočí.
 import { celebrate, random, setupGame, shuffle, svg } from '../../shared/game.js';
 import { playSound, say } from '../../shared/sound.js';
-import { categories } from '../../shared/cards.js';
+import { categories, COMMON_SETS } from '../../shared/cards.js';
 import { chooseSet, createCard, sprite, tween, wait } from '../../shared/sorting.js';
 
 const SETS = [['ovoce', 'zelenina'], ['les', 'farma'], ['jidlo', 'hracky'], ['more', 'savana'], ['piti', 'sladkosti'], ['ptaci', 'savana'],
-  ['doprava', 'broucci'], ['priroda', 'nabytek']];
-const ANIMALS = new Set(['les', 'farma', 'more', 'savana', 'rybnik', 'ptaci', 'broucci']);
+  ['doprava', 'broucci'], ['priroda', 'nabytek'], ['broucci', 'farma'], ...COMMON_SETS];
 const MAX_GOAL = 6;
 const COLORS = ['#ff5d73', '#ff9f43', '#ffd54a', '#6cc551', '#4db6e8', '#b07be0'];
 
@@ -113,7 +112,7 @@ async function burst(balloon) {
   card.flying = true;
   card.set({ x, y, scale: view.balloon * .88 });
   say(item.name);
-  if (ANIMALS.has(item.category)) await parachute(card, index);
+  if (item.animal || categories[item.category].friend) await parachute(card, index);
   else await card.fly({ x: slotX(index), y: view.y, scale: view.size, angle: 360 }, 750, 60);
   card.flying = false;
   card.set({ x: slotX(index), y: view.y, scale: view.size, angle: 0 });
@@ -121,7 +120,7 @@ async function burst(balloon) {
   if (done) finish();
 }
 
-/** Zvířátko se snese na padáčku. */
+/** Zvířátko nebo dítě se snese na padáčku. */
 async function parachute(card, index) {
   const canopy = svg('g', {},
     svg('path', { d: 'M-56-88L-30-38M0-92V-40M56-88L30-38', fill: 'none', stroke: '#6b5d52', 'stroke-width': 2 }),
@@ -147,8 +146,11 @@ async function finish() {
   startRound();
 }
 
+// Děti se nepráskají, praskají jen jejich balónky.
+const order = () => `Práskni ${categories[target].friend ? `balónky s ${categories[target].friend}` : categories[target].want}!`;
+
 function introduce() {
-  return say(`Práskni ${categories[target].want}!`);
+  return say(order());
 }
 
 async function startRound() {
@@ -157,7 +159,7 @@ async function startRound() {
   goal = Math.min(MAX_GOAL, categories[target].items.length);
   collected = [];
   found = 0;
-  task.textContent = `Práskni ${categories[target].want}!`;
+  task.textContent = order();
   task.hidden = false;
   layout();
   playing = true;
