@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>Nákup</title>
+  <meta name="theme-color" content="#ffe9c2">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../shared/base.css">
+  <link rel="stylesheet" href="../../shared/game.css">
+  <link rel="stylesheet" href="../../shared/listening.css">
+  <link rel="stylesheet" href="game.css">
+  <script type="module" src="game.js"></script>
+</head>
+<body>
+  <svg id="scene"></svg>
+  <button id="replay" class="round-button" type="button" aria-label="Zopakovat" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5q3 3.5 0 7M18.5 6q5 6 0 12"/></svg>
+  </button>
+  <div id="ear" aria-hidden="true" hidden>
+    <svg viewBox="0 0 100 100"><path d="M28 42a24 24 0 1 1 46 9c-5 9-14 11-15 22-1 13-19 17-25 4" fill="#ffd9b8" stroke="#3a3042" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 43a12 12 0 1 1 22 6c-4 5-10 5-11 12" fill="none" stroke="#3a3042" stroke-width="5" stroke-linecap="round"/><path d="M12 32q-6 12 0 24M88 30q7 13 0 27" fill="none" stroke="#6cc551" stroke-width="6" stroke-linecap="round"/></svg>
+  </div>
+  <p id="turn" role="status" hidden></p>
+  <div id="panel"><svg id="basket" viewBox="0 0 200 130" aria-hidden="true"></svg><div id="bags" role="img"></div></div>
+  <svg id="checkout" viewBox="0 0 600 440" aria-hidden="true" hidden></svg>
+  <div id="start">
+    <button type="button" aria-label="Hrát"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button>
+    <div id="versions" role="radiogroup" aria-label="S čím si hrát">
+      <label><input type="radio" name="version" value="jidlo"><img src="../../shared/obrazky/jidlo/jablko.webp" alt="">Jídlo</label>
+      <label><input type="radio" name="version" value="hracky"><img src="../../shared/obrazky/hracky/auto.webp" alt="">Hračky</label>
+    </div>
+    <div id="modes" role="radiogroup" aria-label="Kdo říká řadu">
+      <label><input type="radio" name="mode" value="auto">Říká tablet</label>
+      <label><input type="radio" name="mode" value="tezky">Tablet bez obrázků</label>
+      <label><input type="radio" name="mode" value="rodic">Říká rodič</label>
+    </div>
+    <div id="sliders">
+      <label>Kolik věcí v řadě: <output id="level-value"></output>
+        <input id="level" type="range" min="1" max="6" step="1">
+      </label>
+      <label>Kolik nákupů, než se hra ztíží
+        <input id="goal" type="range" min="1" max="5" step="1">
+      </label>
+    </div>
+    <p id="notice" role="status"></p>
+  </div>
+</body>
+</html>

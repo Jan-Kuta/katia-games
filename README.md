@@ -34,8 +34,9 @@ Pomůcky v `src/shared/`:
 - `pictures.js`: hotové SVG obrázky s českými názvy
 - `cards.js`: kartičky rozdělené do kategorií (ovoce, les, kuchyň…), obrázky jsou v `src/shared/obrazky/`
 - `words.js`: slova rozdělená na slabiky s obrázky
-- `postavicky.js` a `postavicky.css`: pohyblivá postavička (Dredík, Zajíček nebo Holčička) a její výběr
+- `postavicky.js` a `postavicky.css`: pohyblivá postavička (Dredík nebo Zajíček) a její výběr
 - `rounds.js` a `rounds.css`: základ her, kde rodič potvrzuje „Povedlo se“ (nastavení, tlačítka, postup, oslava)
+- `listening.js` a `listening.css`: základ her na sluchovou paměť (Poslouchej a Nákup)
 - `sorting.js` a `sorting.css`: základ třídicích her, tedy výběr kategorií, rozdání kartiček a tažení
 
 Zásady pro hry: ovládání dotykem bez čtení, velké cíle, žádné prohry ani časový tlak.

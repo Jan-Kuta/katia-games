@@ -6,14 +6,14 @@ body.space::before { opacity: 1; }
 #scene { position: relative; overflow: visible; }
 #number { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: min(46vw, 46vh); font-weight: 700; -webkit-text-stroke: 8px #4a63c9; paint-order: stroke fill; pointer-events: none; }
 .tray > g { cursor: grab; touch-action: none; }
-.cover, .star { cursor: pointer; }
+.cover, .star, .slot { cursor: pointer; }
 
 .part, .slot { transform-box: fill-box; transform-origin: center; }
 .next .slot { animation: call .7s ease-in-out infinite alternate; }
 .flame { opacity: 0; transform-origin: 0 0; }
 .going .flame { opacity: 1; animation: burn .12s linear infinite alternate; }
 .going .shake { animation: shake .1s linear infinite alternate; }
-@keyframes call { to { fill: #ffd54a; fill-opacity: .8; } }
+@keyframes call { to { fill: #ffd54a; fill-opacity: 1; } }
 @keyframes burn { to { transform: scale(1.12, 1.35); } }
 @keyframes shake { from { transform: translateX(-2px); } to { transform: translateX(2px); } }
 @media (prefers-reduced-motion: reduce) { .going .shake { animation: none; } }

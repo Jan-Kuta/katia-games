@@ -71,6 +71,7 @@ scene.append(svg('g', { class: 'ground' }), board);
 game.board.append(scene);
 let snail;
 let stations = [];
+let links = []; // čáry mezi místy, links[i] vede z místa i na další
 let buttons = [];
 
 /** Místa na spirále od okraje ke středu, všude stejně daleko od sebe. */
@@ -88,11 +89,21 @@ function spiral(count) {
   for (let i = 1; i < all.length; i++) lengths.push(lengths[i - 1] + Math.hypot(all[i][0] - all[i - 1][0], all[i][1] - all[i - 1][1]));
   const step = lengths.at(-1) / (count - 1);
   const points = Array.from({ length: count }, (_, i) => all[Math.max(0, lengths.findIndex((l) => l >= i * step - .01))]);
-  points.line = all.filter((_, i) => i % 6 === 0).map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('');
+  // Spojnice sousedních míst a šipka uprostřed každé z nich.
+  const index = (distance) => { const i = lengths.findIndex((l) => l >= distance - .01); return i < 0 ? all.length - 1 : i; };
+  points.links = Array.from({ length: count - 1 }, (_, i) => {
+    const middle = index((i + .5) * step + 2);
+    const [[x, y], [a, b]] = [all[middle - 3], all[middle]];
+    return {
+      d: all.slice(index(i * step), index((i + 1) * step) + 1).map(([px, py], k) => `${k ? 'L' : 'M'}${px.toFixed(1)} ${py.toFixed(1)}`).join(''),
+      arrow: `translate(${a.toFixed(1)} ${b.toFixed(1)}) rotate(${(Math.atan2(b - y, a - x) * 180 / Math.PI).toFixed(0)})`,
+    };
+  });
   // Místa se nesmí dotýkat sousedů na spirále ani na vedlejším závitu.
   let near = Infinity;
   points.forEach(([x, y], i) => points.slice(i + 1).forEach(([a, b]) => { near = Math.min(near, Math.hypot(a - x, b - y)); }));
-  points.radius = Math.min(26, near / 2 - 1);
+  // Mezi sousedy na spirále musí zbýt místo na spojovací čáru.
+  points.radius = Math.min(26, near / 2 - 1, step * .4);
   return points;
 }
 
@@ -103,6 +114,7 @@ function drawSnail() {
   const { points, path } = state;
   stations = path.map((name, i) => svg('g', { class: 'station', transform: `translate(${points[i]})` },
     svg('g', { class: 'spot' }, svg('circle', { r: points.radius, fill: '#fff' }), shape(name, points.radius / 58))));
+  links = points.links.map(({ d, arrow }) => svg('g', { class: 'link' }, svg('path', { class: 'dashes', d }), svg('path', { class: 'tip', d: 'M-4-5L3 0L-4 5', transform: arrow })));
   const eye = (x, y) => svg('g', { transform: `translate(${x} ${y})` },
     svg('g', { class: 'asleep' }, svg('circle', { r: 15, fill: '#b5d98a' }), line('M-9 0q9 8 18 0', '#3a3042', 4)),
     svg('g', { class: 'awake' }, svg('circle', { r: 16, fill: '#fff', stroke: '#8dbb5c', 'stroke-width': 3 }), svg('circle', { cx: 4, r: 8, fill: '#3a3042' }), svg('circle', { cx: 7, cy: -3, r: 3, fill: '#fff' })));
@@ -111,8 +123,7 @@ function drawSnail() {
     svg('path', { d: 'M-176 166Q-120 128-40 134L110 136Q150 134 158 88 164 48 200 48 240 50 238 96 234 166 150 168H-170q-8 0-6-2z', fill: '#a5cf76' }),
     line('M196 104q14 12 28 0', '#3a3042', 5), svg('circle', { cx: 184, cy: 98, r: 8, fill: '#ff9e9e', opacity: .7 }),
     eye(175, 0), eye(230, -2),
-    svg('circle', { r: SHELL, fill: '#e8a862', stroke: '#c98442', 'stroke-width': 6 }),
-    line(points.line, '#c98442', points.radius * 2 + 8), line(points.line, '#f7d6a4', points.radius * 2 - 2), ...stations);
+    svg('circle', { r: SHELL, fill: '#f6ead7', stroke: '#e0cba9', 'stroke-width': 5 }), ...links, ...stations);
 }
 
 function draw() {
@@ -148,8 +159,9 @@ function draw() {
   mark();
 }
 
-/** Místo na řadě svítí, hotová jsou vybarvená. */
+/** Místo na řadě svítí, hotová jsou vybarvená i s cestou mezi nimi. */
 function mark() {
+  links.forEach((link, i) => link.classList.toggle('done', i < state.index));
   stations.forEach((station, i) => {
     station.classList.toggle('now', i === state.index);
     station.classList.toggle('done', i < state.index);

@@ -1,5 +1,5 @@
 // Malovaná postavička složená z obrázků. Hýbe s ní stejná kostra jako s Dredíkem.
-// Popis dílů dodává zajicek.js a holcicka.js. Díly „-dal“ jsou tmavší pro vzdálenější nohu.
+// Popis dílů dodává zajicek.js. Díly „-dal“ jsou tmavší pro vzdálenější nohu.
 import { svg } from './game.js';
 import { assemble, at, DEG, footFrame, joint, mix, rotate, round } from './kostra.js';
 import { createMouth } from './dredik.js';
@@ -15,10 +15,10 @@ const blend = (a, b, p) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(
 let count = 0;
 
 /** Obyčejný úsměv je namalovaný, ostatní pusy kreslí createMouth(). */
-const isPlain = ({ lips, tongue, teeth, puff, suck, bump, stick, blow, open = 0, curve = 5 }) =>
-  !(lips || tongue || teeth || puff || suck || bump || stick || blow || open) && curve >= 4;
+const isPlain = ({ lips, teeth, puff, suck, bump, stick, blow, open = 0, curve = 5 }) =>
+  !(lips || teeth || puff || suck || bump || stick || blow || open) && curve >= 4;
 /** Radost s otevřenou pusou je namalovaná také. */
-const isLaugh = ({ tongue, teeth, open = 0, curve = 0, w = 0 }) => !(tongue || teeth) && open > 5 && curve > 6 && w > 16;
+const isLaugh = ({ teeth, open = 0, curve = 0, w = 0 }) => !teeth && open > 5 && curve > 6 && w > 16;
 
 /**
  * Složí postavičku podle popisu:
@@ -27,7 +27,8 @@ const isLaugh = ({ tongue, teeth, open = 0, curve = 0, w = 0 }) => !(tongue || t
  *   limbs           poloměry končetin a rukávů [začátek, konec]
  *   skin, line      barva prstů a chodidla, barva obrysu; cloth = obrysy trička a kraťasů
  *   hand, thumb, fist, shirt, shorts   umístění dílu, viz place()
- *   head            střed mezi očima, scale, víčka, úsměv, uši, sloty na motýly; side = hlava zboku
+ *   head            střed mezi očima, scale, víčka, úsměv, uši, sloty na motýly; side = hlava zboku;
+ *                   grimaces = malované pusy, které si póza vyžádá přes face.grimace
  * Končetiny jsou tvary se zakulacenými konci, takže v loktech, kolenou a ramenou navazují v každé poloze.
  * Nejdřív se kreslí obrysy všech dílů a teprve potom výplně, proto v kloubech není vidět spoj.
  */
@@ -180,11 +181,12 @@ export function createPainted({ folder, parts, textures, limbs, skin, line, clot
       ...face.lids.map(([x, y, w]) => svg('path', { d: `M${x - w} ${y - 2}Q${x} ${y + w * .85} ${x + w} ${y - 2}`, fill: 'none', stroke: ink, 'stroke-width': w / 4, 'stroke-linecap': 'round' })));
     const smile = image('usmev');
     const laugh = svg('g', { transform: face.laugh }, image('smich'));
+    const grimaces = (face.grimaces ?? []).map((name) => ({ name, element: image(name) }));
     const mouth = createMouth({ skin: `url(#${id})`, edge: face.puff[2], lump: `url(#${id})`, shade: face.puff[2] });
     mouth.element.setAttribute('transform', face.mouth);
     const slots = face.slots.map(([x, y]) => svg('g', { transform: `translate(${x} ${y}) scale(.75)` }));
     const front = svg('g', {}, ...ears.map((e) => e.element),
-      svg('g', { transform: place }, image('hlava'), smile, laugh, lids), mouth.element);
+      svg('g', { transform: place }, image('hlava'), smile, laugh, ...grimaces.map((g) => g.element), lids), mouth.element);
     const [, , width, height] = parts.bok;
     const [cx, cy, size] = face.side;
     const profile = svg('g', { visibility: 'hidden', transform: `scale(${size}) translate(${-cx} ${-cy})` }, svg('image', { href: url('bok'), width, height }));
@@ -202,12 +204,15 @@ export function createPainted({ folder, parts, textures, limbs, skin, line, clot
           ear.setAttribute('transform', `translate(${round(x)} ${round(y)}) rotate(${round(sway * -22 + bounce * 14 * side + flick)}) scale(${face.earScale}) translate(${-base[0]} ${-base[1]})`);
         }
         const glad = look ? isLaugh(look) : happy;
-        const plain = !look || glad || isPlain(look);
+        // Malovaná grimasa nahradí kreslenou pusu, foukání a vtažené tváře se k ní přikreslí.
+        const grimace = grimaces.find((g) => g.name === look?.grimace);
+        const plain = !grimace && (!look || glad || look.grimace === 'usmev' || isPlain(look));
+        for (const g of grimaces) show(g.element, g === grimace);
         show(lids, look?.eyes === 'closed' || t % 3.7 > 3.55);
         show(smile, plain && !glad);
         show(laugh, plain && glad);
         show(mouth.element, !plain);
-        if (!plain) mouth.update(look);
+        if (!plain) mouth.update(grimace ? { suck: look.suck, blow: look.blow, lips: 'none' } : look);
       },
     };
   }

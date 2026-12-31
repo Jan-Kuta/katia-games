@@ -1,9 +1,10 @@
-// Povely: postavička (Dredík, Zajíček nebo Holčička) řekne, co má dítě udělat, a rodič potvrdí, že se to povedlo.
+// Povely: postavička (Dredík nebo Zajíček) řekne, co má dítě udělat, a rodič potvrdí, že se to povedlo.
 import { celebrate, setupGame, shuffle, svg, throwStars } from '../../shared/game.js';
 import { playSound, say } from '../../shared/sound.js';
 import { butterfly, GROUND } from '../../shared/kostra.js';
 import { createFigure, createPicker } from '../../shared/postavicky.js';
 import { cheer, commands, stand } from './commands.js';
+import { CARD_RATIO, createCard } from './tongue.js';
 
 const ROUND = 5; // po tolika povelech je velká oslava
 const DEMO = 3.6; // délka jedné ukázky v sekundách
@@ -33,7 +34,8 @@ const world = svg('g', {},
   svg('rect', { x: -3000, y: GROUND - 20, width: 6000, height: 3000, fill: '#9bdc7a' }),
   figure.element);
 const dots = svg('g');
-root.append(world, dots);
+const card = createCard();
+root.append(world, card.element, dots);
 
 const settings = Object.fromEntries(OPTIONS.map(({ key, choices }) => {
   let saved;
@@ -52,6 +54,7 @@ let done = 0;
 let butterflies = 0;
 let area = { x: 0, y: 0, width: 1, height: 1 }; // volné místo pro postavičku
 let camera = { ...CAMERAS.body };
+let split = 0; // 0 až 1, jak moc postavička uhnula kartičce s jazykem
 
 // ---- Povely ----
 
@@ -142,6 +145,7 @@ function draw(dt) {
   clock += dt;
   let pose = happy ? cheer(clock) : stand({ tilt: Math.sin(clock * 1.2) * 2, face: { curve: 6 } });
   let view = 'body';
+  let steps;
   if (demo) {
     const length = (c) => c.length ?? DEMO;
     const total = demo.list.reduce((sum, c) => sum + length(c), 0);
@@ -154,6 +158,8 @@ function draw(dt) {
       const command = demo.list[Math.max(0, index)];
       pose = command.pose(t, figure);
       view = command.camera;
+      steps = command.card;
+      if (steps) card.update(steps, t);
       if (command.beats && before !== demo.time) {
         const [sound, period, times] = command.beats;
         const p = t % period;
@@ -166,8 +172,28 @@ function draw(dt) {
   // Kamera plynule přejíždí mezi celou postavou a obličejem.
   const goal = CAMERAS[view];
   for (const key of Object.keys(goal)) camera[key] += (goal[key] - camera[key]) * Math.min(1, dt * 5);
-  const scale = Math.min(area.width / camera.width, area.height / camera.height);
-  world.setAttribute('transform', `translate(${area.x + area.width / 2 - camera.x * scale} ${area.y + area.height / 2 - camera.y * scale}) scale(${scale})`);
+  split += ((steps ? 1 : 0) - split) * Math.min(1, dt * 6);
+  const { width, height } = placeCard();
+  const scale = Math.min(width / camera.width, height / camera.height);
+  world.setAttribute('transform', `translate(${area.x + width / 2 - camera.x * scale} ${area.y + height / 2 - camera.y * scale}) scale(${scale})`);
+}
+
+/** Umístí kartičku vedle postavičky nebo pod ni a vrátí místo, které postavičce zbylo. */
+function placeCard() {
+  card.element.setAttribute('display', split > .02 ? 'inline' : 'none');
+  const wide = area.width > area.height;
+  const gap = wide ? 34 : 24;
+  const left = wide ? gap : 48; // na výšku jsou vlevo kolečka postupu
+  const size = wide
+    ? Math.min(area.width * .5, (area.height - 2 * gap) * CARD_RATIO)
+    : Math.min(area.width - left - gap, (area.height * .56 - 2 * gap) * CARD_RATIO);
+  const width = left + size + gap;
+  const height = size / CARD_RATIO + 2 * gap;
+  const x = wide ? area.x + area.width - width * split : area.x + Math.max(0, (area.width - width) / 2);
+  const y = wide ? area.y + (area.height - height) / 2 : area.y + area.height - height * split;
+  card.element.setAttribute('transform', `translate(${x + left} ${y + gap}) scale(${size / 600})`);
+  card.element.setAttribute('opacity', Math.min(1, split * 1.2));
+  return { width: area.width - (wide ? width * split : 0), height: area.height - (wide ? 0 : height * split) };
 }
 
 // ---- Ovládání ----

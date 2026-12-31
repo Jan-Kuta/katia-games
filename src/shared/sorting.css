@@ -33,6 +33,15 @@
 #sorting-start .pictures { display: flex; gap: 6px; margin-bottom: 8px; }
 #sorting-start img { flex: 1; min-width: 0; aspect-ratio: 1.28; object-fit: contain; border-radius: 10px; }
 
+/* Volný výběr dvojice, třeba dvou barev. */
+#sorting-start .pair { width: min(100%, 948px); padding: 12px; border-radius: 26px; background: rgb(255 255 255 / .55); text-align: center; }
+#sorting-start .pair p { margin: 0 0 10px; font-size: clamp(1rem, 2.6vmin, 1.35rem); font-weight: 700; }
+#sorting-start .pair div { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+#sorting-start .pair button { width: min(calc(25% - 8px), 118px); padding: 6px 2px; font-size: clamp(.78rem, 2.4vmin, 1.15rem); border: 5px solid transparent; border-radius: 20px; transition: opacity .25s; }
+#sorting-start .pair button[aria-pressed=true] { border-color: #6cc551; }
+#sorting-start .pair button:disabled { opacity: .25; cursor: default; }
+#sorting-start .pair img { display: block; width: 100%; margin-bottom: 4px; padding: 0 4px; }
+
 #sorting-controls {
   position: fixed;
   z-index: 10;
@@ -43,4 +52,6 @@
 }
 @media (max-height: 480px) {
   #sorting-start { padding: 12px 12px 12px 84px; gap: 12px; }
+  #sorting-start .pair div { gap: 6px; }
+  #sorting-start .pair button { width: calc(100% / 7 - 6px); }
 }

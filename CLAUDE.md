@@ -19,15 +19,15 @@ popisuje @README.md.
 ## Hra Cvičení (`src/games/cviceni/`)
 
 Cviky na ploché nohy předcvičuje Dredík, modrošedý pakůň s dredy. Má zůstat zjevně
-zvířátkem: srst, velký čumák, rohy. Místo něj jde vybrat malovaný Zajíček nebo Holčička,
-volba je společná pro Cvičení i Povely. Každý cvik i povel musí fungovat se všemi.
+zvířátkem: srst, velký čumák, rohy. Místo něj jde vybrat malovaný Zajíček,
+volba je společná pro Cvičení i Povely. Každý cvik i povel musí fungovat s oběma. Holčičku uživatelka nechce, nevracet ji.
 
 | Soubor | Obsah |
 | --- | --- |
 | `src/shared/kostra.js` | Společná kostra. Póza určuje boky, ruce a chodidla, kolena a lokty se dopočítají. `GROUND` je výška země. |
 | `src/shared/dredik.js` | Vzhled Dredíka a kreslená pusa `createMouth()` pro všechny postavičky. |
 | `src/shared/malovana.js` | Skládá malovanou postavičku. Hlava, ruce a tričko jsou obrázky, končetiny a chodidla tvary vyplněné malovanou srstí (`kuze-*.webp`), aby byly klouby zakulacené v každé poloze. |
-| `src/shared/zajicek.js`, `holcicka.js` | Popisy dílů. Obrázky ve složkách `zajicek/` a `holcicka/` jsou vyřezané z `IGNORE/KatiaGames/zajic*.png` (nejsou v gitu). |
+| `src/shared/zajicek.js` | Popis dílů. Obrázky ve složce `zajicek/` jsou vyřezané z `IGNORE/KatiaGames/zajic*.png` (nejsou v gitu). |
 | `src/shared/postavicky.js` | Seznam postaviček, `createFigure()` vytvoří vybranou, `createPicker()` je přepínač. |
 | `exercises.js` | Skupiny a seznam cviků: texty, pomůcky a `pose(t)`. Nový cvik se přidává sem. |
 | `timer.js` | Odpočet: housenka jí lístky (jeden = `LEAF_SECONDS`), pak se změní v motýla. |
@@ -52,9 +52,18 @@ Postavička řekne povel, dítě ho splní a rodič potvrdí „Povedlo se“. S
 
 - Povel: `text` (musí jít spojit přes „a potom“), `how` (vysvětlení), `group` (`pusa`/`telo`),
   `camera` (`face`/`bust`/`body`), `pose(t, figure)`, případně `beats` (zvuky), `show` a `alone`.
-- Pusu a jazyk kreslí `createMouth()` v `dredik.js`, použije se jen u pózy s `face`.
-  Malované postavičky mají obyčejný úsměv a smích namalovaný. Uši má každá jinde, polohu udává `figure.ear`.
+- Jazyk se na postavičce nekreslí nikdy, vypadalo to hrozivě. Postavička se usmívá a mrká a vedle ní je kartička
+  s malovanou pusou zajíčka a šipkami (`tongue.js`, obrázky v `jazyk/`). Povel na jazyk má místo pózy kroky `card`.
+- Ostatní pusy kreslí `createMouth()` v `dredik.js`, použije se jen u pózy s `face`. Zajíček má úsměv, smích
+  a grimasy (`face.grimace`: `zuby`, `lev`, `spulka`) vyřezané z kreseb. Uši má každá jinde, polohu udává `figure.ear`.
 - Výchozí je „Jen slovy“, dítě už je za napodobováním. Ukázka je volba na začátku.
+
+## Hry na sluchovou paměť: Poslouchej a Nákup
+
+- Pravidla, režimy (tablet, tablet bez obrázků, rodič) i nastavení jsou společné v `src/shared/listening.js`.
+  Hra dodá věci, ukazatel postupu a odměnu. Změnu pravidel vyzkoušet v obou.
+- Nákup (`nakup`): jídlo a hračky z `cards.js`. Věci padají do košíku, pak jedou po pásu, dítě je klepnutím napípá
+  (když neklepne, pípnou samy) a skončí v tašce, hračky v batůžku. Podobné věci v `similar` se nenabídnou spolu.
 
 ## Hra Balónky (`src/games/balonky/`)
 
@@ -91,7 +100,8 @@ postup, oslava) a `src/shared/words.js` (slova se slabikami, spojovník dělí s
 - Nástup! (`nastup`): šablony pro nejmenší. Dítě naloží příšerky do vláčku podle předlohy, nebo pokračuje ve vzoru,
   vláček odjede a praskají se balónky. Kresby jsou v `drawings.js`, příšerky se kromě barvy liší očima a hlavou.
   `icon.svg` je z nich vygenerovaný.
-- Raketa (`raketa`): staví se odspodu, vždy díl, který je na řadě. Čtyři způsoby hry: podle předlohy, po paměti (předlohu
+- Raketa (`raketa`): díly jdou doplňovat v libovolném pořadí, přetažením na místo nebo klepnutím na místo a na díl. U stejné rakety
+  si díl po klepnutí najde místo sám, jinde jde na to, které svítí. Motor a špička zůstávají bledé, aby nerušily. Čtyři způsoby hry: podle předlohy, po paměti (předlohu
   zakryje mrak), pokračování vzoru a chybějící díl. Na konci odstartuje a padají hvězdy.
 - Hry na vzory a předlohy mají na konci něco, co odjede nebo odletí. Je to hlavní odměna, u dalších to dodržet.
 - Kočička (`kocka`): místa v `PLACES` v `kocka/game.js`, `layer` říká, jestli je kočka za krabicí, uvnitř, nebo před ní.
@@ -103,6 +113,7 @@ postup, oslava) a `src/shared/words.js` (slova se slabikami, spojovník dělí s
   Která ruka se dotýká, tablet nepozná, hlídá to rodič.
 - Pompony (`pompony`): první dvojice jde zvednout, až když ji drží oba prsty. Dvojice věcí jsou v `THINGS` v `drawings.js`.
 - Šnek (`snek`): prst jedné ruky drží na spirále, druhá ruka ťuká na stejný tvar. Prst smí po spirále klouzat.
+  Ulita je bledá a tvary spojuje čárkovaná čára se šipkami, hotová část zezelená. Nic výraznějšího do pozadí nedávat.
 - Netvrdit, že hry „propojují hemisféry“ nebo zlepšují řeč, výzkum to nedokládá. Trénují souhru rukou a křížení středu těla.
 
 ## Hra Rozdíly (`src/games/rozdily/`)
@@ -119,6 +130,7 @@ a `src/shared/sorting.js`. Které kategorie se spolu hrají, určuje `SETS` v `g
 - `COMMON_SETS` v `cards.js` jsou dvojice společné pro Vláčky, Práskání a Příšerky (kluk a holka, venku a doma, barvy…).
   Každá kategorie v nich potřebuje krajinu v `vlacek/habitats.js` a aspoň tři obrázky, které nejsou zvířátka.
 - Podobné barvy (červená a oranžová, modrá a fialová…) spolu nekombinovat.
+- V Práskání se dvě barvy vybírají volně (`COLOR_CHOICE` v `cards.js`, `pair` v `chooseSet()`), podobné po výběru první zblednou.
 - Domeček má kreslené `kuchyn` a `koupelna`, ostatní hry `kuchyne` a `koupelny` s více obrázky.
 - Nový obrázek: kartička 320×250 WebP do `src/shared/obrazky/<složka>/` a řádek v `cards.js`.
   Věci do domečku jsou SVG 100×100 a potřebují i místo v `domecek/rooms.js`.

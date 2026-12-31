@@ -1,6 +1,7 @@
 // Povely. text se říká (musí jít spojit: „Zatleskej a potom dupni“), how je vysvětlení k ukázce.
 //   group   pusa = obličej zblízka, telo = celá postava nebo horní půlka
 //   pose(t, figure) póza v čase t (figure.ear = kde má postavička ucho), face(t) jen pusa (viz createMouth v src/shared/dredik.js)
+//   card    kroky [obrázek jazyka, sekundy, šipka] pro kartičku z tongue.js
 //   beats   zvuk ukázky: [zvuk, perioda, časy v periodě]
 //   show    předvádí se vždycky, bez ukázky by povel nedával smysl
 //   alone   nehodí se do řady více povelů
@@ -39,43 +40,38 @@ const both = (left, right, extra) => (t) => {
 };
 
 const mouth = (id, text, how, face, more) => ({ id, group: 'pusa', camera: 'face', text, how, pose: (t) => stand({ tilt: osc(t, 5) * 1.5, face: face(t) }), ...more });
+/** Povely na jazyk: postavička se jen usmívá a mrká, polohu jazyka ukazuje kartička z tongue.js. */
+const tongue = (id, text, how, card, more) => ({
+  id, group: 'pusa', camera: 'bust', length: 6, text, how, card,
+  pose: (t) => stand({ tilt: osc(t, 5) * 2, face: { curve: 6, eyes: t % 2.4 > 2.2 ? 'closed' : 'open' } }), ...more,
+});
 const body = (id, text, how, pose, more) => ({ id, group: 'telo', camera: 'body', text, how, pose, ...more });
 
 const mouthCommands = [
   mouth('rty', 'Schovej oba rty', 'Dej rty k sobě a schovej je dovnitř.', (t) => (hold(t) > .5 ? { lips: 'hidden', w: 13, curve: 0 } : {})),
   mouth('ret', 'Přetáhni spodní ret přes horní', 'Spodní ret schová ten horní.', (t) => (hold(t) > .5 ? { lips: 'over', w: 14 } : {})),
-  mouth('konik', 'Udělej koníka', 'Přitiskni jazyk na patro a mlaskni: klap, klap, klap.', (t) => {
-    const p = swing(t, .5);
-    return { open: 9 + p * 5, w: 13, curve: 2, tongue: [0, 37 + p * 9] };
-  }, { beats: ['cluck', .5, [.2]] }),
-  mouth('konik-drz', 'Udělej pomalého koníka', 'Přisaj jazyk na patro, drž ho tam a potom mlaskni.', (t) => {
-    const p = t % 2.8;
-    const drop = p > 2.2 ? Math.sin(Math.min(1, (p - 2.2) / .5) * Math.PI) : 0;
-    return { open: 13 + drop * 2, w: 13, curve: 2, tongue: [0, 36 + drop * 12] };
-  }, { beats: ['cluck', 2.8, [2.3]] }),
-  mouth('tukani', 'Ťukej jazykem nahoru a dolů', 'Špičkou jazyka ťukni doprostřed horního rtu a pak dolního.', (t) => ({ open: 9, w: 14, curve: 2, tongue: [0, 40 + sides(t, 1.3) * 11] })),
+  tongue('konik', 'Udělej koníka', 'Přitiskni jazyk na patro a mlaskni: klap, klap, klap.', [['patro', .45, 'nahoru'], ['patro-dole', .3, 'dolu']], { beats: ['cluck', .75, [.45]] }),
+  tongue('konik-drz', 'Udělej pomalého koníka', 'Přisaj jazyk na patro, drž ho tam a potom mlaskni.', [['patro', 2.2, 'nahoru'], ['patro-dole', .6, 'dolu']], { beats: ['cluck', 2.8, [2.2]] }),
+  tongue('tukani', 'Ťukej jazykem nahoru a dolů', 'Špičkou jazyka ťukni doprostřed horního rtu a pak dolního.', [['nahoru', .7, 'nahoru'], ['ven', .7, 'dolu']]),
   mouth('drivko', 'Drž dřívko mezi rty', 'Vezmi dřívko od nanuku, dej ho mezi rty a drž.', () => ({ w: 14, curve: 0, stick: true }), { alone: true }),
-  mouth('olizni', 'Olízni si rty dokola', 'Jazyk udělá po rtech celé kolečko.', (t) => ({ open: 8, w: 14, curve: 2, tongue: [osc(t, 2.4) * 17, 41 - Math.cos((t / 2.4) * TAU) * 11] })),
-  mouth('certik', 'Udělej čertíka', 'Kmitej jazykem rychle ven a zpátky.', (t) => ({ open: 8, w: 14, curve: 3, tongue: [0, 43 + swing(t, .34) * 13] })),
+  tongue('olizni', 'Olízni si rty dokola', 'Jazyk udělá po rtech celé kolečko.', [['nahoru', .7, 'kolem'], ['vpravo', .7, 'kolem'], ['ven', .7, 'kolem'], ['vlevo', .7, 'kolem']]),
+  tongue('certik', 'Udělej čertíka', 'Kmitej jazykem rychle ven a zpátky.', [['ven', .3, 'dolu'], ['otevrena', .3, 'nahoru']]),
   mouth('tvare', 'Nafoukni tváře', 'Zavři pusu a nafoukni tváře jako balónek.', (t) => ({ w: 9, curve: 0, puff: hold(t) })),
-  mouth('zuby', 'Usměj se, ať jsou vidět zuby', 'Udělej široký úsměv a ukaž všechny zuby.', (t) => { const p = hold(t); return { w: 15 + p * 11, curve: 5 + p * 3, open: p * 8, teeth: true }; }),
+  mouth('zuby', 'Usměj se, ať jsou vidět zuby', 'Udělej široký úsměv a ukaž všechny zuby.', (t) => { const p = hold(t); return { w: 15 + p * 11, curve: 5 + p * 3, open: p * 8, teeth: true, grimace: p > .4 ? 'zuby' : 'usmev' }; }),
   mouth('usmev', 'Usměj se bez zubů', 'Udělej široký úsměv se zavřenou pusou.', (t) => { const p = hold(t); return { w: 14 + p * 12, curve: 4 + p * 6 }; }),
-  mouth('jazyk-nos', 'Ukaž jazykem na nos', 'Vyplázni jazyk a natáhni ho nahoru k nosu.', (t) => ({ open: 9, w: 13, curve: 2, tongue: [0, 40 - hold(t) * 15] })),
-  mouth('jazyk-brada', 'Ukaž jazykem na bradu', 'Vyplázni jazyk a natáhni ho dolů k bradě.', (t) => ({ open: 8, w: 13, curve: 2, tongue: [0, 42 + hold(t) * 18] })),
-  mouth('malir', 'Udělej malíře', 'Otevři pusu a maluj špičkou jazyka po patře dopředu a dozadu.', (t) => ({ open: 16, w: 15, curve: 1, tongue: [osc(t, 1.6) * 2, 33 + swing(t, 1.6) * 9] })),
-  mouth('houpacka', 'Udělej houpačku', 'Jazyk se houpe z jednoho koutku pusy do druhého.', (t) => ({ open: 8, w: 15, curve: 3, tongue: [osc(t, 1.8) * 19, 44 - Math.abs(osc(t, 1.8)) * 6] })),
-  mouth('zvonecek', 'Udělej zvoneček', 'Jazykem se dotkni jednoho koutku pusy a pak druhého: cink, cink.', (t) => ({ open: 7, w: 15, curve: 3, tongue: [sides(t, 1.4) * 19, 37] }), { beats: ['tap', 1.4, [.3, 1]] }),
+  tongue('jazyk-nos', 'Ukaž jazykem na nos', 'Vyplázni jazyk a natáhni ho nahoru k nosu.', [['otevrena', .7], ['nahoru', 2.3, 'nahoru']]),
+  tongue('jazyk-brada', 'Ukaž jazykem na bradu', 'Vyplázni jazyk a natáhni ho dolů k bradě.', [['otevrena', .7], ['dolu', 2.3, 'dolu']]),
+  tongue('malir', 'Udělej malíře', 'Otevři pusu a maluj špičkou jazyka po patře dopředu a dozadu.', [['patro', .8, 'nahoru'], ['patro-vzadu', .8, 'dolu']]),
+  tongue('houpacka', 'Udělej houpačku', 'Jazyk se houpe z jednoho koutku pusy do druhého.', [['vlevo', .9, 'houpy-vlevo'], ['vpravo', .9, 'houpy-vpravo']]),
+  tongue('zvonecek', 'Udělej zvoneček', 'Jazykem se dotkni jednoho koutku pusy a pak druhého: cink, cink.', [['vlevo', .7, 'vlevo'], ['vpravo', .7, 'vpravo']], { beats: ['tap', 1.4, [.05, .75]] }),
   mouth('svestka', 'Udělej švestku', 'Zavři pusu a udělej jazykem bouli na tváři.', (t) => { const s = sides(t, 3.4); return { w: 11, curve: 2, bump: Math.abs(s) > .3 ? [s * 27, 35] : undefined }; }),
   mouth('boule-brada', 'Udělej jazykem bouli v bradě', 'Zavři pusu a dej jazyk mezi zuby a spodní ret.', (t) => ({ w: 12, curve: -1, bump: hold(t) > .4 ? [0, 48] : undefined })),
-  mouth('kapr', 'Udělej kapra', 'Našpul pusu a vtáhni tváře dovnitř.', (t) => ({ lips: 'pucker', suck: hold(t) })),
-  mouth('jazyk', 'Ukaž jazyk', 'Vyplázni jazyk, jak nejdál to jde.', (t) => ({ open: 9, w: 14, curve: 4, tongue: hold(t) > .1 ? [0, 42 + hold(t) * 16] : undefined })),
-  mouth('kartacek', 'Udělej kartáček', 'Přejížděj jazykem po zubech zvenku, nahoře i dole.', (t) => {
-    const top = t % 4.8 < 2.4;
-    return { open: 11, w: 20, curve: 4, teeth: true, tongue: [osc(t, 1.6) * 15, top ? 36 : 48] };
-  }),
-  mouth('pusinka', 'Pošli pusinku', 'Našpul rty a udělej mlask.', (t) => (t % 1.6 < 1 ? { lips: 'pucker' } : { w: 12, open: 3 }), { beats: ['pop', 1.6, [1]] }),
-  mouth('foukej', 'Foukej, jako když sfoukáváš svíčku', 'Našpul rty a dlouze foukni.', (t) => ({ lips: 'pucker', puff: .25, blow: hold(t, 2.4) })),
-  mouth('lev', 'Otevři pusu jako lev', 'Otevři pusu, co nejvíc to jde.', (t) => ({ open: hold(t) * 17, w: 14 + hold(t) * 5, curve: 1, teeth: true })),
+  mouth('kapr', 'Udělej kapra', 'Našpul pusu a vtáhni tváře dovnitř.', (t) => ({ lips: 'pucker', suck: hold(t), grimace: 'spulka' })),
+  tongue('jazyk', 'Ukaž jazyk', 'Vyplázni jazyk, jak nejdál to jde.', [['otevrena', .7], ['ven', 2.3, 'dolu']]),
+  tongue('kartacek', 'Udělej kartáček', 'Přejížděj jazykem po zubech zvenku, nahoře i dole.', [['zuby-nahore', 2.4, 'strany'], ['zuby-dole', 2.4, 'strany']]),
+  mouth('pusinka', 'Pošli pusinku', 'Našpul rty a udělej mlask.', (t) => (t % 1.6 < 1 ? { lips: 'pucker', grimace: 'spulka' } : {}), { beats: ['pop', 1.6, [1]] }),
+  mouth('foukej', 'Foukej, jako když sfoukáváš svíčku', 'Našpul rty a dlouze foukni.', (t) => ({ lips: 'pucker', puff: .25, blow: hold(t, 2.4), grimace: 'spulka' })),
+  mouth('lev', 'Otevři pusu jako lev', 'Otevři pusu, co nejvíc to jde.', (t) => { const p = hold(t); return { open: p * 17, w: 14 + p * 5, curve: 1, teeth: true, grimace: p > .3 ? 'lev' : 'usmev' }; }),
 ];
 
 /** Rytmus ze seznamu mezer mezi tlesknutími v sekundách. */

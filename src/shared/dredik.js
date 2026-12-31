@@ -123,7 +123,7 @@ let mouths = 0;
  * Pohyblivá pusa pro povely. Souřadnice jsou v hlavě: nos má y = 18, rty 36, brada 52.
  *   w, open, curve  šířka, otevření a úsměv
  *   lips    'show', 'hidden' (schované), 'over' (spodní přes horní), 'pucker' (našpulené)
- *   teeth   ukázat zuby;  tongue [x, y] = špička jazyka, undefined = schovaný
+ *   teeth   ukázat zuby;  lips 'none' = pusu kreslí někdo jiný
  *   puff    nafouknuté tváře;  suck = vtažené tváře;  bump [x, y] = boule od jazyka
  *   stick   dřívko mezi rty;  blow 0 až 1 = foukání
  */
@@ -138,8 +138,6 @@ export function createMouth({ skin = LIGHT, edge = '#e2c9ae', lump = '#fff6ea', 
   const upper = svg('path', { fill: '#fff', stroke: '#cfd4de', 'stroke-width': .8 });
   const lower = svg('path', { fill: '#fff', stroke: '#cfd4de', 'stroke-width': .8 });
   const teeth = svg('g', { 'clip-path': `url(#${id})` }, upper, lower);
-  const tongue = svg('path', { fill: 'none', stroke: '#ff6f93', 'stroke-width': 12, 'stroke-linecap': 'round' });
-  const groove = svg('path', { fill: 'none', stroke: '#d94f74', 'stroke-width': 1.800, 'stroke-linecap': 'round' });
   const over = svg('path', { fill: '#ea8f9f', stroke: INK, 'stroke-width': 1.600, 'stroke-linejoin': 'round' });
   const kiss = svg('g', {}, svg('path', { d: 'M0-9C5-12 11-7 9 0 11 7 5 12 0 9-5 12-11 7-9 0-11-7-5-12 0-9z', fill: '#ea8f9f', stroke: INK, 'stroke-width': 1.400 }),
     svg('path', { d: 'M0-7v3M0 7V4M-6 0h2M6 0H4', stroke: '#b85f72', 'stroke-width': 1.500, 'stroke-linecap': 'round' }), svg('ellipse', { rx: 2.600, ry: 3, fill: '#8a2843' }));
@@ -148,8 +146,8 @@ export function createMouth({ skin = LIGHT, edge = '#e2c9ae', lump = '#fff6ea', 
   const visible = (element, on) => element.setAttribute('visibility', on ? 'inherit' : 'hidden');
   const row = (y, h, w) => Array.from({ length: 8 }, (_, i) => `M${-w + (i * w) / 4} ${y}h${w / 4}v${h}h${-w / 4}z`).join('');
   return {
-    element: svg('g', {}, svg('clipPath', { id }, clip), hollows, ...cheeks.map((c) => c.element), bump, lips, hole, teeth, tongue, groove, over, kiss, stick, air),
-    update({ w = 15, open = 0, curve = 5, lips: look = 'show', teeth: bare = false, tongue: tip, puff = 0, suck = 0, bump: lump, stick: holds = false, blow = 0 }) {
+    element: svg('g', {}, svg('clipPath', { id }, clip), hollows, ...cheeks.map((c) => c.element), bump, lips, hole, teeth, over, kiss, stick, air),
+    update({ w = 15, open = 0, curve = 5, lips: look = 'show', teeth: bare = false, puff = 0, suck = 0, bump: lump, stick: holds = false, blow = 0 }) {
       const y = 36;
       const pucker = look === 'pucker';
       const corner = y - curve * .4;
@@ -166,18 +164,10 @@ export function createMouth({ skin = LIGHT, edge = '#e2c9ae', lump = '#fff6ea', 
       over.setAttribute('d', `M${-w} ${y + 1}Q0 ${y - 13} ${w} ${y + 1}Q0 ${y + 13} ${-w} ${y + 1}z`);
       kiss.setAttribute('transform', `translate(0 ${y})`);
       visible(lips, look === 'show');
-      visible(hole, !pucker && look !== 'over');
+      visible(hole, !pucker && look !== 'over' && look !== 'none');
       visible(teeth, bare && !shut);
       visible(over, look === 'over');
       visible(kiss, pucker);
-      visible(tongue, Boolean(tip));
-      visible(groove, Boolean(tip));
-      if (tip) {
-        const root = [tip[0] * .25, y + curve * .6 + open * .75];
-        const bend = [tip[0] * .5, (root[1] + tip[1]) / 2 + (tip[1] < y ? 3 : 0)];
-        tongue.setAttribute('d', `M${at(root)}Q${at(bend)} ${at(tip)}`);
-        groove.setAttribute('d', `M${at(root)}Q${at(bend)} ${at(mix(root, tip, .8))}`);
-      }
       for (const { side, element } of cheeks) {
         visible(element, puff > .05);
         element.setAttribute('cx', side * (25 + puff * 7));

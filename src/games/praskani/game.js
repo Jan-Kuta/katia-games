@@ -1,11 +1,12 @@
 // Práskací třídění: „Práskni ovoce!“ Správný balónek praskne, špatný se jen zachichotá a odskočí.
 import { celebrate, random, setupGame, shuffle, svg } from '../../shared/game.js';
 import { playSound, say } from '../../shared/sound.js';
-import { categories, COMMON_SETS } from '../../shared/cards.js';
+import { categories, COLOR_CHOICE, COMMON_SETS } from '../../shared/cards.js';
 import { chooseSet, createCard, sprite, tween, wait } from '../../shared/sorting.js';
 
 const SETS = [['ovoce', 'zelenina'], ['les', 'farma'], ['jidlo', 'hracky'], ['more', 'savana'], ['piti', 'sladkosti'], ['ptaci', 'savana'],
-  ['doprava', 'broucci'], ['priroda', 'nabytek'], ['broucci', 'farma'], ...COMMON_SETS];
+  ['doprava', 'broucci'], ['priroda', 'nabytek'], ['broucci', 'farma'], 
+  ...COMMON_SETS.filter((ids) => !COLOR_CHOICE.ids.includes(ids[0]))]; // barvy si dítě nebo rodič vybere samo
 const MAX_GOAL = 6;
 const COLORS = ['#ff5d73', '#ff9f43', '#ffd54a', '#6cc551', '#4db6e8', '#b07be0'];
 
@@ -188,5 +189,5 @@ requestAnimationFrame(function frame(now) {
 });
 addEventListener('resize', () => { layout(); setTimeout(layout, 700); }); // podruhé kvůli kartičkám, které zrovna letěly
 layout();
-ids = await chooseSet(SETS, { repeat: () => { introduce(); } });
+ids = await chooseSet(SETS, { pair: COLOR_CHOICE, repeat: () => { introduce(); } });
 startRound();

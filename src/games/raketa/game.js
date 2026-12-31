@@ -1,4 +1,4 @@
-// Raketa: dítě ji postaví odspodu z barevných dílů podle předlohy, po paměti nebo podle vzoru.
+// Raketa: dítě ji postaví v libovolném pořadí z barevných dílů podle předlohy, po paměti nebo podle vzoru.
 // Hotová raketa odstartuje a z nebe padají hvězdy, které jde chytat.
 import { random, shuffle, svg } from '../../shared/game.js';
 import { playSound, say } from '../../shared/sound.js';
@@ -20,6 +20,7 @@ let last = '';
 let state; // { model: [díl odspodu], built: [díl nebo undefined], choices }
 let view = {};
 let busy = true;
+let chosen; // místo, na které dítě samo klepnulo
 let peek = 0; // kolikáté ukázání předlohy běží
 
 const mode = () => game.settings.jak;
@@ -49,6 +50,7 @@ const game = createRounds({
     number.textContent = '';
     do state = createTask(); while (state.model.join() === last);
     last = state.model.join();
+    chosen = undefined;
     draw();
     if (first || grown || mode() !== 'stejne') say(`${grown ? (byPattern() ? 'Teď bude vzor delší.' : 'Přidáme díl!') : ''} ${SAY[mode()]}`.trim());
     first = grown = false;
@@ -107,6 +109,12 @@ function draw() {
   layers.model.setAttribute('transform', css(view.model));
   layers.own.replaceChildren(rocket(built));
   layers.own.setAttribute('transform', css(view.own));
+  built.forEach((_, i) => slotOf(i).addEventListener('pointerdown', () => {
+    if (busy || !live() || state.built[i]) return;
+    chosen = i;
+    playSound('tap');
+    markNext();
+  }));
   markNext();
   layers.tray.replaceChildren(...choices.map((name, i) => {
     const home = { x: width / 2 + (i - (choices.length - 1) / 2) * Math.min(width / choices.length, 140 * pick), y: height - 6, scale: pick };
@@ -116,8 +124,25 @@ function draw() {
   }));
 }
 const nextFree = () => state.built.indexOf(undefined);
-function markNext() {
-  state.built.forEach((_, i) => slotOf(i).classList.toggle('next', i === nextFree()));
+/** Místo, o které teď jde. U stejné rakety žádné nesvítí, dokud si ho dítě nevybere: na pořadí nezáleží. */
+const current = () => chosen ?? (mode() === 'stejne' ? -1 : nextFree());
+function markNext(over = current()) {
+  state.built.forEach((name, i) => slotOf(i).classList.toggle('next', !name && i === over));
+}
+
+/** Kam díl patří po klepnutí. U stejné rakety si najde volné místo, kam se hodí. */
+function slotFor(name) {
+  if (current() >= 0) return current();
+  const fitting = state.model.findIndex((part, i) => part === name && !state.built[i]);
+  return fitting < 0 ? nextFree() : fitting;
+}
+/** Volné místo nejblíž puštěnému dílu, mimo raketu žádné. */
+function slotAt({ x, y, scale }) {
+  const { own } = view;
+  if (Math.abs(x - own.x) > WIDTH * .6 * own.scale) return undefined;
+  const middle = y - (PART / 2) * scale;
+  const distance = (i) => Math.abs(own.y + (levelY(i) - PART / 2) * own.scale - middle);
+  return [...state.built.keys()].filter((i) => !state.built[i]).sort((a, b) => distance(a) - distance(b))[0];
 }
 
 /** Předloha se ukáže a potom ji zakryje mrak. Klepnutím na mrak se ukáže znovu. */
@@ -138,7 +163,7 @@ async function remember() {
 
 // ---- Stavění ----
 
-/** Klepnutí i přetažení dělá totéž: díl doletí na místo, které je na řadě. */
+/** Přetažený díl jde na místo, kam ho dítě pustí. Po klepnutí doletí sám, viz slotFor(). */
 function drag(element, name, home) {
   let start;
   const place = (event) => ({ ...home, x: home.x + event.clientX - start.x, y: home.y + event.clientY - start.y });
@@ -148,24 +173,30 @@ function drag(element, name, home) {
     element.setPointerCapture(event.pointerId);
     playSound('tap');
   });
-  element.addEventListener('pointermove', (event) => { if (start) element.setAttribute('transform', css(place(event))); });
+  element.addEventListener('pointermove', (event) => {
+    if (!start) return;
+    const at = place(event);
+    element.setAttribute('transform', css(at));
+    markNext(slotAt(at));
+  });
   const end = (event) => {
     if (!start) return;
     const at = place(event);
     const moved = Math.hypot(at.x - home.x, at.y - home.y) > 14;
     start = undefined;
     element.setAttribute('transform', css(home));
-    if (event.type === 'pointercancel' || busy || !live()) return;
+    if (busy || !live()) return;
+    markNext();
+    if (event.type === 'pointercancel') return;
     if (moved && at.y > view.ground + 30) return; // zůstal dole
-    build(name, at);
+    build(name, at, (moved ? slotAt(at) : undefined) ?? slotFor(name));
   };
   element.addEventListener('pointerup', end);
   element.addEventListener('pointercancel', end);
 }
 
-async function build(name, from) {
+async function build(name, from, index) {
   const now = live;
-  const index = nextFree();
   busy = true;
   playSound('whoosh');
   const { x, y, scale } = view.own;
@@ -183,11 +214,12 @@ async function build(name, from) {
     if (!now()) return;
     say(mode() === 'pamet' ? 'Hihi, tam byl jiný. Podívej se ještě jednou.' : 'Hihi, sem patří jiný.');
     busy = false;
-    if (mode() === 'pamet') remember(); else hint();
+    if (mode() === 'pamet') remember(); else hint(index);
     return;
   }
   flyer.remove();
   state.built[index] = name;
+  chosen = undefined;
   playSound('good');
   const piece = part(name);
   slotOf(index).replaceChildren(piece);
@@ -197,11 +229,11 @@ async function build(name, from) {
   if (nextFree() < 0) launch();
 }
 
-/** Na předloze poskočí díl, který je na řadě. U vzoru se postupně ukáže celý vzor. */
-function hint() {
+/** Na předloze poskočí díl, o který jde. U vzoru se postupně ukáže celý vzor. */
+function hint(index = chosen ?? nextFree()) {
   const jump = (element, delay = 0) => element?.animate([{ transform: 'none' }, { transform: 'scale(1.22)' }, { transform: 'none' }, { transform: 'scale(1.22)' }, { transform: 'none' }], { duration: 900, delay });
   if (byPattern()) state.model.slice(0, size).forEach((_, i) => jump(slotOf(i).firstChild, i * 350));
-  else jump(layers.model.firstChild.firstChild.children[nextFree() + 1]?.firstChild);
+  else jump(layers.model.firstChild.firstChild.children[index + 1]?.firstChild);
 }
 
 // ---- Start ----

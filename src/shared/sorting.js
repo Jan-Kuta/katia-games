@@ -106,12 +106,52 @@ function titleOf(ids) {
   return names.length > 1 ? `${names.slice(0, -1).join(', ')} a ${names.at(-1)}` : names[0];
 }
 
-/** Úvodní výběr. Každá sada je seznam kategorií, klepnutím se rovnou hraje. */
-export function chooseSet(sets, { labels, repeat }) {
+/** Rámeček, ve kterém se klepnutím vyberou dvě kategorie. Po první zblednou ty, které se k ní nehodí. */
+function createPairPicker({ title, ids, clashes }, choose) {
+  const panel = document.createElement('div');
+  panel.className = 'pair';
+  let first;
+  const buttons = ids.map((id) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.append(Object.assign(document.createElement('img'), { src: categories[id].items[0].src, alt: '' }), categories[id].title);
+    button.addEventListener('click', () => {
+      if (first && first !== id) return choose([first, id]);
+      first = first ? undefined : id; // druhé klepnutí na totéž výběr zruší
+      playSound('tap');
+      ids.forEach((other, i) => {
+        buttons[i].setAttribute('aria-pressed', other === first);
+        buttons[i].disabled = clashes.some((pair) => pair.includes(first) && pair.includes(other) && other !== first);
+      });
+    });
+    button.setAttribute('aria-pressed', false);
+    return button;
+  });
+  const heading = Object.assign(document.createElement('p'), { textContent: title });
+  const row = document.createElement('div');
+  row.append(...buttons);
+  panel.append(heading, row);
+  return panel;
+}
+
+/** Úvodní výběr. Každá sada je seznam kategorií, klepnutím se rovnou hraje. pair přidá volný výběr dvojice. */
+export function chooseSet(sets, { labels, repeat, pair }) {
   const screen = document.createElement('div');
   screen.id = 'sorting-start';
   document.body.append(screen);
   return new Promise((resolve) => {
+    const choose = (ids) => {
+      playSound('tap');
+      screen.remove();
+      const controls = document.createElement('div');
+      controls.id = 'sorting-controls';
+      controls.append(
+        control('Zopakovat', '<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5q3 3.5 0 7M18.5 6q5 6 0 12"/>', repeat),
+        control('Vybrat jiné obrázky', '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>', () => location.reload()));
+      document.body.append(controls);
+      resolve(ids);
+    };
+    if (pair) screen.append(createPairPicker(pair, choose));
     screen.append(...sets.map((ids, i) => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -119,17 +159,7 @@ export function chooseSet(sets, { labels, repeat }) {
       pictures.className = 'pictures';
       pictures.append(...ids.map((id) => Object.assign(document.createElement('img'), { src: categories[id].items[0].src, alt: '' })));
       button.append(pictures, labels?.[i] ?? titleOf(ids));
-      button.addEventListener('click', () => {
-        playSound('tap');
-        screen.remove();
-        const controls = document.createElement('div');
-        controls.id = 'sorting-controls';
-        controls.append(
-          control('Zopakovat', '<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5q3 3.5 0 7M18.5 6q5 6 0 12"/>', repeat),
-          control('Vybrat jiné obrázky', '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>', () => location.reload()));
-        document.body.append(controls);
-        resolve(ids);
-      });
+      button.addEventListener('click', () => choose(ids));
       return button;
     }));
   });

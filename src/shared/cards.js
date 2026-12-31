@@ -163,6 +163,13 @@ export const categories = {
 export const COMMON_SETS = [['kluk', 'holka'], ['venku', 'doma'], ['kuchyne', 'koupelny'], ['silnice', 'voda'], ['silnice', 'vzduch'], ['vzduch', 'voda'],
   ['cervena', 'modra'], ['zluta', 'zelena'], ['oranzova', 'fialova'], ['cervena', 'zelena'], ['zluta', 'modra'], ['hneda', 'zelena']];
 
+/** Barvy na volný výběr a dvojice, které jsou si moc podobné, aby se hrály spolu. */
+export const COLOR_CHOICE = {
+  title: 'Vyber dvě barvy',
+  ids: ['cervena', 'oranzova', 'zluta', 'zelena', 'modra', 'fialova', 'hneda'],
+  clashes: [['cervena', 'oranzova'], ['zluta', 'oranzova'], ['modra', 'fialova'], ['hneda', 'oranzova']],
+};
+
 for (const [id, category] of Object.entries(categories)) {
   for (const item of category.items) item.category = id;
 }

@@ -1,0 +1,35 @@
+:root { --panel: min(120px, 17vh); }
+body, #start { background: linear-gradient(#ffe9c2, #fffaf0); }
+
+/* Dole stojí košík a vedle něj taštičky za hotové nákupy. */
+#panel {
+  position: fixed;
+  z-index: 6;
+  left: 50%;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: var(--panel);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+#basket { height: 100%; aspect-ratio: 200 / 130; overflow: visible; }
+#bags { display: flex; gap: 4px; padding: 6px 10px; border-radius: 18px; background: #fff; }
+#bags svg { height: calc(var(--panel) * .42); aspect-ratio: 140 / 190; opacity: .25; filter: grayscale(.6); transition: opacity .4s; }
+#bags svg.full { opacity: 1; filter: none; }
+#bags [hidden], #checkout[hidden] { display: none; }
+
+#checkout { position: fixed; z-index: 7; inset: 0; width: 100%; height: 100%; background: linear-gradient(#d8f0ff, #fff6e2); cursor: pointer; }
+#checkout text { font-family: inherit; }
+.stripes { fill: none; stroke: #6f6884; stroke-width: 18; stroke-dasharray: 5 35; }
+.moving .stripes { animation: belt .22s linear infinite; }
+@keyframes belt { to { stroke-dashoffset: -40; } }
+.beam { fill: none; stroke: #ff3b4e; stroke-width: 5; opacity: 0; }
+.light { fill: #ff8a94; stroke: #3a3042; stroke-width: 4; }
+.ready .beam { animation: beam .5s ease-in-out infinite alternate; }
+.ready .light { animation: light .5s ease-in-out infinite alternate; }
+.scanned .light { fill: #5fe37f; }
+#checkout .glow { opacity: 0; }
+@keyframes beam { from { opacity: .25; } to { opacity: .9; } }
+@keyframes light { to { fill: #ff3b4e; } }

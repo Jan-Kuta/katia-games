@@ -3,6 +3,9 @@ body { background: linear-gradient(#cdeeff, #eafbe0); }
 .butterfly .wings { animation: flap .5s ease-in-out infinite alternate; }
 @keyframes flap { to { transform: scaleX(.45); } }
 
+/* Kartička s jazykem: obrázek nesmí vyčnívat z kulatých rohů. */
+.mouth { clip-path: inset(0 round 34px); }
+
 /* Povel nahoře, klepnutím se zopakuje. */
 #task {
   position: fixed;

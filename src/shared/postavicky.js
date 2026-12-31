@@ -3,13 +3,11 @@ import { svg } from './game.js';
 import { playSound } from './sound.js';
 import { createDredik } from './dredik.js';
 import { createZajicek } from './zajicek.js';
-import { createHolcicka } from './holcicka.js';
 
 const KEY = 'katia-games:postavicka';
 const FIGURES = {
   dredik: { title: 'Dredík', create: createDredik },
   zajicek: { title: 'Zajíček', create: createZajicek },
-  holcicka: { title: 'Holčička', create: createHolcicka },
 };
 
 let current = Object.keys(FIGURES)[0];
